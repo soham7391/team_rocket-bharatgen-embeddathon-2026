@@ -1,0 +1,439 @@
+{
+  "dataset_notice": "SYNTHETIC DEMONSTRATION DATASET. These complaints are artificially authored for pre-briefing engineering and evaluation testing. They are NOT real citizen complaints or real government portal records, and non-English examples have not been independently linguistically validated.",
+  "schema_version": "1.0.0",
+  "is_synthetic": true,
+  "complaints": [
+    {
+      "complaint_id": "CMP-001",
+      "text": "My senior citizen pension for October and November has not been credited to my bank account yet.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-01",
+        "issue_label": "pension_payment_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-002",
+      "text": "अक्टूबर और नवंबर की वृद्धावस्था पेंशन अभी तक मेरे बैंक खाते में नहीं आई है।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-01",
+        "issue_label": "pension_payment_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-003",
+      "text": "Meri budhapa pension 2 mahine se bank account me credit nahi hui hai, bahut delay ho raha hai.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-01",
+        "issue_label": "pension_payment_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-004",
+      "text": "My monthly widow pension was credited yesterday, but the amount received is Rs 500 less than the sanctioned rate.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-02",
+        "issue_label": "pension_incorrect_amount"
+      }
+    },
+    {
+      "complaint_id": "CMP-005",
+      "text": "इस महीने की पेंशन खाते में आ गई है लेकिन तय राशि से 500 रुपये कम मिले हैं।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-02",
+        "issue_label": "pension_incorrect_amount"
+      }
+    },
+    {
+      "complaint_id": "CMP-006",
+      "text": "Pension ka paisa aa gaya par har mahine se kam rupaye aaye hain, 500 rs short credit hua hai.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "social_welfare",
+        "synthetic_issue_group": "GRP-02",
+        "issue_label": "pension_incorrect_amount"
+      }
+    },
+    {
+      "complaint_id": "CMP-007",
+      "text": "The fair price shop dealer refused to give our monthly rice and wheat quota despite biometric verification succeeding.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "food_and_civil_supplies",
+        "synthetic_issue_group": "GRP-03",
+        "issue_label": "ration_distribution_denial"
+      }
+    },
+    {
+      "complaint_id": "CMP-008",
+      "text": "अंगूठा लगने के बाद भी राशन डीलर ने इस महीने का गेहूं और चावल देने से मना कर दिया।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "food_and_civil_supplies",
+        "synthetic_issue_group": "GRP-03",
+        "issue_label": "ration_distribution_denial"
+      }
+    },
+    {
+      "complaint_id": "CMP-009",
+      "text": "Ration dukan wala fingerprint hone ke baad bhi chawal aur gehu nahi de raha hai.",
+      "language": "hi-Latn",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "food_and_civil_supplies",
+        "synthetic_issue_group": "GRP-03",
+        "issue_label": "ration_distribution_denial"
+      }
+    },
+    {
+      "complaint_id": "CMP-010",
+      "text": "My Aadhaar mobile number update request has been stuck in pending status for more than 45 days.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "uidai_services",
+        "synthetic_issue_group": "GRP-04",
+        "issue_label": "aadhaar_update_pending"
+      }
+    },
+    {
+      "complaint_id": "CMP-011",
+      "text": "आधार कार्ड में मोबाइल नंबर अपडेट करवाने का आवेदन 45 दिन से पेंडिंग पड़ा है।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "uidai_services",
+        "synthetic_issue_group": "GRP-04",
+        "issue_label": "aadhaar_update_pending"
+      }
+    },
+    {
+      "complaint_id": "CMP-012",
+      "text": "Aadhaar card me mobile number update karwaya tha, 45 days ho gaye abhi tak status pending dikha raha hai.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "uidai_services",
+        "synthetic_issue_group": "GRP-04",
+        "issue_label": "aadhaar_update_pending"
+      }
+    },
+    {
+      "complaint_id": "CMP-013",
+      "text": "Our domestic electricity bill for this month is inflated to ten times the normal reading even though the house was locked.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "electricity_board",
+        "synthetic_issue_group": "GRP-05",
+        "issue_label": "electricity_inflated_bill"
+      }
+    },
+    {
+      "complaint_id": "CMP-014",
+      "text": "घर बंद होने के बावजूद इस महीने बिजली का बिल सामान्य से दस गुना ज्यादा आ गया है।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "electricity_board",
+        "synthetic_issue_group": "GRP-05",
+        "issue_label": "electricity_inflated_bill"
+      }
+    },
+    {
+      "complaint_id": "CMP-015",
+      "text": "Ghar band tha phir bhi is mahine ka light bill normal se 10x zyada aa gaya hai, reading galat hai.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "electricity_board",
+        "synthetic_issue_group": "GRP-05",
+        "issue_label": "electricity_inflated_bill"
+      }
+    },
+    {
+      "complaint_id": "CMP-016",
+      "text": "There has been no municipal drinking water supply in Sector 4 for the past five days.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "water_supply",
+        "synthetic_issue_group": "GRP-06",
+        "issue_label": "water_supply_disruption"
+      }
+    },
+    {
+      "complaint_id": "CMP-017",
+      "text": "आमच्या सेक्टर ४ मध्ये गेल्या पाच दिवसांपासून पिण्याच्या पाण्याचा पुरवठा पूर्णपणे बंद आहे.",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "water_supply",
+        "synthetic_issue_group": "GRP-06",
+        "issue_label": "water_supply_disruption"
+      }
+    },
+    {
+      "complaint_id": "CMP-018",
+      "text": "Sector 4 me pichle 5 din se peene ka paani bilkul nahi aa raha hai, nal sookhe pade hain.",
+      "language": "hi-Latn",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "water_supply",
+        "synthetic_issue_group": "GRP-06",
+        "issue_label": "water_supply_disruption"
+      }
+    },
+    {
+      "complaint_id": "CMP-019",
+      "text": "Rs 2500 was debited from my savings account during a failed UPI transfer, and the auto-reversal has not happened after 7 days.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "banking_ombudsman",
+        "synthetic_issue_group": "GRP-07",
+        "issue_label": "bank_failed_upi_debit"
+      }
+    },
+    {
+      "complaint_id": "CMP-020",
+      "text": "यूपीआई ट्रांजैक्शन फेल होने पर खाते से 2500 रुपये कट गए लेकिन 7 दिन बाद भी पैसे वापस नहीं आए।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "banking_ombudsman",
+        "synthetic_issue_group": "GRP-07",
+        "issue_label": "bank_failed_upi_debit"
+      }
+    },
+    {
+      "complaint_id": "CMP-021",
+      "text": "UPI payment fail ho gaya par account se 2500 pese kat gaye, 7 days ho gaye refund nahi mila.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "banking_ombudsman",
+        "synthetic_issue_group": "GRP-07",
+        "issue_label": "bank_failed_upi_debit"
+      }
+    },
+    {
+      "complaint_id": "CMP-022",
+      "text": "My post-matric scholarship approved for the current academic year has not been disbursed to my account.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "higher_education",
+        "synthetic_issue_group": "GRP-08",
+        "issue_label": "scholarship_disbursement_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-023",
+      "text": "चालू शैक्षणिक वर्षाची मंजूर झालेली शिष्यवृत्ती अद्याप माझ्या बँक खात्यात जमा झालेली नाही.",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "higher_education",
+        "synthetic_issue_group": "GRP-08",
+        "issue_label": "scholarship_disbursement_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-024",
+      "text": "Meri post-matric scholarship approve ho chuki hai par abhi tak khate me paise nahi aaye.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "higher_education",
+        "synthetic_issue_group": "GRP-08",
+        "issue_label": "scholarship_disbursement_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-025",
+      "text": "I cancelled my waitlisted IRCTC train ticket ten days ago, but the ticket refund has not been credited yet.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "railways",
+        "synthetic_issue_group": "GRP-09",
+        "issue_label": "railway_ticket_refund_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-026",
+      "text": "दस दिन पहले वेटलिस्ट रेलवे टिकट रद्द किया था, लेकिन रिफंड की राशि अभी तक वापस नहीं मिली।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "railways",
+        "synthetic_issue_group": "GRP-09",
+        "issue_label": "railway_ticket_refund_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-027",
+      "text": "Train ticket cancel kiye 10 din ho gaye par IRCTC refund abhi tak bank me wapas nahi aaya.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "railways",
+        "synthetic_issue_group": "GRP-09",
+        "issue_label": "railway_ticket_refund_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-028",
+      "text": "My income certificate application submitted at the tehsil office has been pending without verification for three weeks.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "revenue_services",
+        "synthetic_issue_group": "GRP-10",
+        "issue_label": "income_certificate_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-029",
+      "text": "तहसील कार्यालय में जमा किया गया आय प्रमाण पत्र का आवेदन तीन सप्ताह से सत्यापन के लिए लंबित है।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "revenue_services",
+        "synthetic_issue_group": "GRP-10",
+        "issue_label": "income_certificate_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-030",
+      "text": "Tehsil me income certificate ke liye apply kiye 3 weeks ho gaye, abhi tak verify nahi hua.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "revenue_services",
+        "synthetic_issue_group": "GRP-10",
+        "issue_label": "income_certificate_delay"
+      }
+    },
+    {
+      "complaint_id": "CMP-031",
+      "text": "LPG cooking gas subsidy for my last three cylinder refills has not been transferred to my linked bank account.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "petroleum_and_gas",
+        "synthetic_issue_group": "GRP-11",
+        "issue_label": "lpg_subsidy_missing"
+      }
+    },
+    {
+      "complaint_id": "CMP-032",
+      "text": "पिछले तीन रसोई गैस सिलेंडर की सब्सिडी मेरे लिंक बैंक खाते में जमा नहीं हुई है।",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "petroleum_and_gas",
+        "synthetic_issue_group": "GRP-11",
+        "issue_label": "lpg_subsidy_missing"
+      }
+    },
+    {
+      "complaint_id": "CMP-033",
+      "text": "Pichle 3 gas cylinder ki LPG subsidy mere bank account me nahi aayi hai.",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "petroleum_and_gas",
+        "synthetic_issue_group": "GRP-11",
+        "issue_label": "lpg_subsidy_missing"
+      }
+    },
+    {
+      "complaint_id": "CMP-034",
+      "text": "Garbage collection vans have not visited Ward 12 for over a week, causing waste to pile up on the street.",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "municipal_corporation",
+        "synthetic_issue_group": "GRP-12",
+        "issue_label": "municipal_garbage_collection"
+      }
+    },
+    {
+      "complaint_id": "CMP-035",
+      "text": "प्रभाग १२ मध्ये गेल्या आठ दिवसांपासून कचरा उचलणारी गाडी आलेली नाही आणि रस्त्यावर कचरा साचला आहे.",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "municipal_corporation",
+        "synthetic_issue_group": "GRP-12",
+        "issue_label": "municipal_garbage_collection"
+      }
+    },
+    {
+      "complaint_id": "CMP-036",
+      "text": "Ward 12 me ek hafte se kachra gaadi nahi aayi hai, gali me kachra jama ho gaya hai.",
+      "language": "hi-Latn",
+      "source": "synthetic_helpline",
+      "is_synthetic": true,
+      "metadata": {
+        "department": "municipal_corporation",
+        "synthetic_issue_group": "GRP-12",
+        "issue_label": "municipal_garbage_collection"
+      }
+    }
+  ]
+}

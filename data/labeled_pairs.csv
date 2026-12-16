@@ -1,0 +1,39 @@
+pair_id,complaint_id_a,complaint_id_b,is_duplicate,pair_type,notes
+PAIR-001,CMP-001,CMP-002,true,cross_lingual_en_hi,Same pension payment delay in English and Hindi Devanagari
+PAIR-002,CMP-001,CMP-003,true,cross_lingual_en_mixed,Same pension payment delay in English and Hindi-English code-mixed
+PAIR-003,CMP-004,CMP-005,true,cross_lingual_en_hi,Same incorrect pension amount in English and Hindi Devanagari
+PAIR-004,CMP-005,CMP-006,true,cross_script_hi_mixed,Same incorrect pension amount in Hindi Devanagari and code-mixed
+PAIR-005,CMP-007,CMP-008,true,cross_lingual_en_hi,Same ration denial despite biometric success in English and Hindi
+PAIR-006,CMP-007,CMP-009,true,cross_lingual_en_rom,Same ration denial in English and Romanized Hindi
+PAIR-007,CMP-010,CMP-011,true,cross_lingual_en_hi,Same Aadhaar mobile update pending in English and Hindi
+PAIR-008,CMP-010,CMP-012,true,cross_lingual_en_mixed,Same Aadhaar mobile update pending in English and code-mixed
+PAIR-009,CMP-013,CMP-014,true,cross_lingual_en_hi,Same inflated electricity bill while locked in English and Hindi
+PAIR-010,CMP-014,CMP-015,true,cross_script_hi_mixed,Same inflated electricity bill in Hindi Devanagari and code-mixed
+PAIR-011,CMP-016,CMP-017,true,cross_lingual_en_mr,Same Sector 4 water disruption in English and Marathi
+PAIR-012,CMP-016,CMP-018,true,cross_lingual_en_rom,Same Sector 4 water disruption in English and Romanized Hindi
+PAIR-013,CMP-019,CMP-020,true,cross_lingual_en_hi,Same failed UPI debit without reversal in English and Hindi
+PAIR-014,CMP-019,CMP-021,true,cross_lingual_en_mixed,Same failed UPI debit in English and code-mixed with spelling variant pese
+PAIR-015,CMP-022,CMP-023,true,cross_lingual_en_mr,Same scholarship disbursement delay in English and Marathi
+PAIR-016,CMP-022,CMP-024,true,cross_lingual_en_mixed,Same scholarship disbursement delay in English and code-mixed
+PAIR-017,CMP-025,CMP-026,true,cross_lingual_en_hi,Same IRCTC ticket refund delay in English and Hindi
+PAIR-018,CMP-026,CMP-027,true,cross_script_hi_mixed,Same IRCTC ticket refund delay in Hindi Devanagari and code-mixed
+PAIR-019,CMP-028,CMP-029,true,cross_lingual_en_hi,Same income certificate delay in English and Hindi
+PAIR-020,CMP-028,CMP-030,true,cross_lingual_en_mixed,Same income certificate delay in English and code-mixed
+PAIR-021,CMP-031,CMP-032,true,cross_lingual_en_hi,Same LPG subsidy missing in English and Hindi
+PAIR-022,CMP-031,CMP-033,true,cross_lingual_en_mixed,Same LPG subsidy missing in English and code-mixed
+PAIR-023,CMP-034,CMP-035,true,cross_lingual_en_mr,Same Ward 12 garbage collection issue in English and Marathi
+PAIR-024,CMP-035,CMP-036,true,cross_lingual_mr_rom,Same Ward 12 garbage collection issue in Marathi and Romanized Hindi
+PAIR-025,CMP-001,CMP-004,false,difficult_negative_same_dept,Both about pension in English but delay vs incorrect amount
+PAIR-026,CMP-002,CMP-005,false,difficult_negative_same_dept,Both about pension in Hindi Devanagari but delay vs incorrect amount
+PAIR-027,CMP-003,CMP-006,false,difficult_negative_same_dept,Both about pension in code-mixed Hindi-English but delay vs short amount
+PAIR-028,CMP-001,CMP-006,false,difficult_negative_same_dept,Cross-lingual pension delay vs pension short amount
+PAIR-029,CMP-019,CMP-025,false,difficult_negative_similar_domain,Both involve missing refund/reversal in English (UPI vs IRCTC)
+PAIR-030,CMP-021,CMP-027,false,difficult_negative_similar_domain,Both mention bank refund delay in code-mixed (UPI vs train ticket)
+PAIR-031,CMP-001,CMP-022,false,difficult_negative_similar_domain,Both involve delayed bank credit of govt benefit (pension vs scholarship)
+PAIR-032,CMP-003,CMP-033,false,difficult_negative_similar_domain,Both mention money not credited to bank account (pension vs LPG subsidy)
+PAIR-033,CMP-010,CMP-028,false,difficult_negative_similar_domain,Both involve pending government application/verification (Aadhaar vs income cert)
+PAIR-034,CMP-016,CMP-034,false,difficult_negative_same_sector,Both municipal civic issues (water supply vs garbage collection)
+PAIR-035,CMP-007,CMP-013,false,unrelated_negative,Ration denial vs electricity billing dispute
+PAIR-036,CMP-011,CMP-035,false,unrelated_negative,Aadhaar update vs municipal garbage collection
+PAIR-037,CMP-018,CMP-029,false,unrelated_negative,Water supply disruption vs income certificate delay
+PAIR-038,CMP-023,CMP-031,false,unrelated_negative,Scholarship delay vs LPG subsidy missing
