@@ -409,15 +409,25 @@
         font-weight: 600;
       }
 
+      details.members-details,
       details.pairs-details {
         margin-top: 10px;
       }
 
-      details.pairs-details summary {
+      details.members-details > summary,
+      details.pairs-details > summary {
         cursor: pointer;
         font-size: 0.85rem;
         color: var(--text-muted);
         font-weight: 600;
+      }
+
+      details.members-details > summary {
+        color: var(--text);
+      }
+
+      details.members-details .member-table-wrap {
+        margin-top: 8px;
       }
 
       .mono {
@@ -1084,6 +1094,15 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
             }
             card.appendChild(repBox);
 
+            const membersDetails = makeEl('details', 'members-details');
+            membersDetails.appendChild(
+              makeEl(
+                'summary',
+                '',
+                `Show all ${members.length} complaints in this cluster`
+              )
+            );
+
             const wrap = makeEl('div', 'member-table-wrap');
             const table = makeEl('table');
             const thead = makeEl('thead');
@@ -1123,7 +1142,7 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
             }
             table.appendChild(tbody);
             wrap.appendChild(table);
-            card.appendChild(wrap);
+            membersDetails.appendChild(wrap);
 
             if (Array.isArray(group.pairwise_similarities) && group.pairwise_similarities.length > 0) {
               const details = makeEl('details', 'pairs-details');
@@ -1151,9 +1170,10 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
               }
               pairsTable.appendChild(pBody);
               details.appendChild(pairsTable);
-              card.appendChild(details);
+              membersDetails.appendChild(details);
             }
 
+            card.appendChild(membersDetails);
             groupsContainer.appendChild(card);
           }
         }
