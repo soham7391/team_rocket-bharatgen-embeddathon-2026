@@ -45,6 +45,26 @@ export function resolveEmbeddingsUrl(rawUrl: string): string {
   return `${trimmed}/v1/embeddings`;
 }
 
+export interface Param2CallStats {
+  model_id: string | null;
+  endpoint_path: string;
+  operation: string;
+  cache_enabled: boolean;
+  cache_dir: string | null;
+  api_requests_total: number;
+  api_requests_succeeded: number;
+  api_requests_failed: number;
+  total_input_items: number;
+  unique_texts_requested: number;
+  cache_hits: number;
+  cache_misses: number;
+  returned_dimension: number | null;
+  total_latency_ms: number;
+  last_latency_ms: number | null;
+  last_status: 'idle' | 'success' | 'error';
+  last_error_code: string | null;
+}
+
 /**
  * Central client for BharatGen's Param 2 Embedding API (`/v1/embeddings`).
  * Every live model call in the project must go through this class.
@@ -52,6 +72,7 @@ export function resolveEmbeddingsUrl(rawUrl: string): string {
 export class Param2EmbeddingProvider implements EmbeddingProvider {
   public readonly providerId = 'bharatgen-param2';
   public readonly isTestFixture = false;
+  private stats: Param2CallStats;
   private readonly config: {
     apiUrl?: string;
     apiKey?: string;
@@ -76,6 +97,37 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
       cache: config.cache,
       fetchFn: config.fetchFn ?? globalThis.fetch
     };
+    this.stats = this.createInitialStats();
+  }
+
+  private createInitialStats(): Param2CallStats {
+    return {
+      model_id: this.config.modelId ?? null,
+      endpoint_path: '/v1/embeddings',
+      operation: 'POST /v1/embeddings',
+      cache_enabled: Boolean(this.config.cache),
+      cache_dir: this.config.cache ? this.config.cache.getDirectory() : null,
+      api_requests_total: 0,
+      api_requests_succeeded: 0,
+      api_requests_failed: 0,
+      total_input_items: 0,
+      unique_texts_requested: 0,
+      cache_hits: 0,
+      cache_misses: 0,
+      returned_dimension: null,
+      total_latency_ms: 0,
+      last_latency_ms: null,
+      last_status: 'idle',
+      last_error_code: null
+    };
+  }
+
+  public getCallStats(): Param2CallStats {
+    return { ...this.stats };
+  }
+
+  public resetCallStats(): void {
+    this.stats = this.createInitialStats();
   }
 
   public isConfigured(): boolean {
@@ -107,11 +159,15 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
     const modelId = this.config.modelId!;
     const vectorByText = new Map<string, number[]>();
     const uncachedTexts: string[] = [];
+    const seenUnique = new Set<string>();
+
+    this.stats.total_input_items += items.length;
 
     for (const item of items) {
       if (vectorByText.has(item.text)) {
         continue;
       }
+      seenUnique.add(item.text);
       const cached = this.config.cache?.get({
         modelId,
         text: item.text,
@@ -119,11 +175,14 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
         instruction: this.config.instruction
       });
       if (cached) {
+        this.stats.cache_hits += 1;
         vectorByText.set(item.text, cached);
       } else if (!uncachedTexts.includes(item.text)) {
+        this.stats.cache_misses += 1;
         uncachedTexts.push(item.text);
       }
     }
+    this.stats.unique_texts_requested += seenUnique.size;
 
     for (let i = 0; i < uncachedTexts.length; i += this.config.maxBatchSize) {
       const chunk = uncachedTexts.slice(i, i + this.config.maxBatchSize);
@@ -146,6 +205,10 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
 
     const orderedVectors = items.map((item) => vectorByText.get(item.text)!);
     const validated = validateEmbeddingVectors(this.providerId, items, orderedVectors);
+    this.stats.returned_dimension = validated.dimension;
+    if (this.stats.last_status === 'idle') {
+      this.stats.last_status = 'success';
+    }
 
     return {
       provider_id: this.providerId,
@@ -170,6 +233,17 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
+    const startedAt = Date.now();
+    this.stats.api_requests_total += 1;
+
+    const recordFailure = (code: string): void => {
+      const elapsed = Date.now() - startedAt;
+      this.stats.api_requests_failed += 1;
+      this.stats.total_latency_ms += elapsed;
+      this.stats.last_latency_ms = elapsed;
+      this.stats.last_status = 'error';
+      this.stats.last_error_code = code;
+    };
 
     let response: Response;
     try {
@@ -184,12 +258,14 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
       });
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
+        recordFailure('TIMEOUT');
         throw new EmbeddingProviderError(
           'TIMEOUT',
           this.providerId,
           `Param 2 request timed out after ${this.config.timeoutMs} ms.`
         );
       }
+      recordFailure('API_ERROR');
       const message = err instanceof Error ? err.message : 'Network request failed';
       throw new EmbeddingProviderError(
         'API_ERROR',
@@ -204,6 +280,7 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
     try {
       parsed = (await response.json()) as Param2EmbeddingResponse;
     } catch {
+      recordFailure('INVALID_RESPONSE');
       throw new EmbeddingProviderError(
         'INVALID_RESPONSE',
         this.providerId,
@@ -212,6 +289,7 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
     }
 
     if (!response.ok) {
+      recordFailure('API_ERROR');
       const apiMessage = parsed?.error?.message ?? `HTTP ${response.status}`;
       throw new EmbeddingProviderError(
         'API_ERROR',
@@ -221,6 +299,7 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
     }
 
     if (!Array.isArray(parsed.data)) {
+      recordFailure('INVALID_RESPONSE');
       throw new EmbeddingProviderError(
         'INVALID_RESPONSE',
         this.providerId,
@@ -230,6 +309,7 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
 
     const rawItems = parsed.data as Param2EmbeddingResponseItem[];
     if (rawItems.length !== texts.length) {
+      recordFailure('INVALID_RESPONSE');
       throw new EmbeddingProviderError(
         'INVALID_RESPONSE',
         this.providerId,
@@ -239,8 +319,9 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
 
     // Reorder by index when present because vLLM servers may return items unsorted.
     const sorted = [...rawItems].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-    return sorted.map((entry) => {
+    const vectors = sorted.map((entry) => {
       if (!Array.isArray(entry.embedding)) {
+        recordFailure('INVALID_RESPONSE');
         throw new EmbeddingProviderError(
           'INVALID_RESPONSE',
           this.providerId,
@@ -249,5 +330,13 @@ export class Param2EmbeddingProvider implements EmbeddingProvider {
       }
       return entry.embedding as number[];
     });
+
+    const elapsed = Date.now() - startedAt;
+    this.stats.api_requests_succeeded += 1;
+    this.stats.total_latency_ms += elapsed;
+    this.stats.last_latency_ms = elapsed;
+    this.stats.last_status = 'success';
+    this.stats.last_error_code = null;
+    return vectors;
   }
 }

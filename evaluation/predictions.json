@@ -1,5 +1,926 @@
 {
-  "status": "placeholder",
-  "notes": "Run POST /api/evaluate/param2 or npm run evaluate to generate live pairwise similarity scores.",
-  "predictions": []
+  "generated_at": "2026-12-17T10:59:26.439Z",
+  "dataset_is_synthetic": true,
+  "evaluation_note": "Exploratory synthetic-dataset evaluation: the similarity threshold was selected using this same 38-pair synthetic set, so these metrics do not represent independent real-world test performance.",
+  "selected_thresholds": {
+    "exact_string_baseline": 1,
+    "fuzzy_string_baseline": 0.4,
+    "param2_original_text": 0.8,
+    "param2_indic_normalized": 0.8
+  },
+  "total_labeled_pairs": 38,
+  "predictions": [
+    {
+      "pair_id": "PAIR-001",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-002",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9402424692718434,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9402497271098054,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-002",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-003",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.1,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8141247216786858,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8115231777559124,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-003",
+      "complaint_id_a": "CMP-004",
+      "complaint_id_b": "CMP-005",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.02857142857142857,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8736009042067377,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8747302649902636,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-004",
+      "complaint_id_a": "CMP-005",
+      "complaint_id_b": "CMP-006",
+      "pair_type": "cross_script_hi_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.027777777777777776,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9082586153132225,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9085994674124985,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-005",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-008",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8479700713037357,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8496311839854974,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-006",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-009",
+      "pair_type": "cross_lingual_en_rom",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7961721510272677,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7874247559186043,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-007",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-011",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.03225806451612903,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8801619988535946,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8869876155452187,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-008",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-012",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.2857142857142857,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8902604536530618,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8923861567033071,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-009",
+      "complaint_id_a": "CMP-013",
+      "complaint_id_b": "CMP-014",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.888697599313078,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8848566257833729,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-010",
+      "complaint_id_a": "CMP-014",
+      "complaint_id_b": "CMP-015",
+      "pair_type": "cross_script_hi_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8972558291572313,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8979877115929881,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-011",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-017",
+      "pair_type": "cross_lingual_en_mr",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9121868995243971,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9120584761099956,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-012",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-018",
+      "pair_type": "cross_lingual_en_rom",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.06060606060606061,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8493503485926501,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8533426318796252,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-013",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-020",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.04878048780487805,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9304584532085309,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9096770040365322,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-014",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-021",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.14285714285714285,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9293151095299892,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8944363509692586,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-015",
+      "complaint_id_a": "CMP-022",
+      "complaint_id_b": "CMP-023",
+      "pair_type": "cross_lingual_en_mr",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9064354193934123,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9058998754510895,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-016",
+      "complaint_id_a": "CMP-022",
+      "complaint_id_b": "CMP-024",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.10344827586206896,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8590842723330937,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8689443833142646,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-017",
+      "complaint_id_a": "CMP-025",
+      "complaint_id_b": "CMP-026",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.885933068371691,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8882354270886327,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-018",
+      "complaint_id_a": "CMP-026",
+      "complaint_id_b": "CMP-027",
+      "pair_type": "cross_script_hi_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9033539092689736,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9097272641657711,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-019",
+      "complaint_id_a": "CMP-028",
+      "complaint_id_b": "CMP-029",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.913903282719221,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9218224387833557,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-020",
+      "complaint_id_a": "CMP-028",
+      "complaint_id_b": "CMP-030",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.13333333333333333,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9079721332569162,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9109714963334586,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-021",
+      "complaint_id_a": "CMP-031",
+      "complaint_id_b": "CMP-032",
+      "pair_type": "cross_lingual_en_hi",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9272982585654688,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9237508863888966,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-022",
+      "complaint_id_a": "CMP-031",
+      "complaint_id_b": "CMP-033",
+      "pair_type": "cross_lingual_en_mixed",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.23076923076923078,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9130470700857585,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9040533332633661,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-023",
+      "complaint_id_a": "CMP-034",
+      "complaint_id_b": "CMP-035",
+      "pair_type": "cross_lingual_en_mr",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.9089149003632508,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.9195698508074436,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-024",
+      "complaint_id_a": "CMP-035",
+      "complaint_id_b": "CMP-036",
+      "pair_type": "cross_lingual_mr_rom",
+      "actual_duplicate": true,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.8905684556450577,
+        "predicted_duplicate": true
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.8686642987966369,
+        "predicted_duplicate": true
+      }
+    },
+    {
+      "pair_id": "PAIR-025",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-004",
+      "pair_type": "difficult_negative_same_dept",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.0967741935483871,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.743787221924486,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7367791648633302,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-026",
+      "complaint_id_a": "CMP-002",
+      "complaint_id_b": "CMP-005",
+      "pair_type": "difficult_negative_same_dept",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.17857142857142858,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7819627211107493,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7819627211107493,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-027",
+      "complaint_id_a": "CMP-003",
+      "complaint_id_b": "CMP-006",
+      "pair_type": "difficult_negative_same_dept",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.16129032258064516,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7723219616766815,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7782866916109117,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-028",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-006",
+      "pair_type": "difficult_negative_same_dept",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.029411764705882353,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7206172995581113,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7175020828545259,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-029",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-025",
+      "pair_type": "difficult_negative_similar_domain",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.1388888888888889,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.6758870276851426,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.6914033638219771,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-030",
+      "complaint_id_a": "CMP-021",
+      "complaint_id_b": "CMP-027",
+      "pair_type": "difficult_negative_similar_domain",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.16666666666666666,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7398440053957503,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.762451587958895,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-031",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-022",
+      "pair_type": "difficult_negative_similar_domain",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.28,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7126118625084596,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7125942135751234,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-032",
+      "complaint_id_a": "CMP-003",
+      "complaint_id_b": "CMP-033",
+      "pair_type": "difficult_negative_similar_domain",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.19230769230769232,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7153903704497361,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7260626535298897,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-033",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-028",
+      "pair_type": "difficult_negative_similar_domain",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.1724137931034483,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.7142765915761643,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7084192695802145,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-034",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-034",
+      "pair_type": "difficult_negative_same_sector",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.058823529411764705,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.6676832110445727,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.6785149695049774,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-035",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-013",
+      "pair_type": "unrelated_negative",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0.08571428571428572,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.6109081237762878,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.6189614691885353,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-036",
+      "complaint_id_a": "CMP-011",
+      "complaint_id_b": "CMP-035",
+      "pair_type": "unrelated_negative",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.553455522745626,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.553455522745626,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-037",
+      "complaint_id_a": "CMP-018",
+      "complaint_id_b": "CMP-029",
+      "pair_type": "unrelated_negative",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.5324163722777456,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.5351421985844124,
+        "predicted_duplicate": false
+      }
+    },
+    {
+      "pair_id": "PAIR-038",
+      "complaint_id_a": "CMP-023",
+      "complaint_id_b": "CMP-031",
+      "pair_type": "unrelated_negative",
+      "actual_duplicate": false,
+      "exact_string_baseline": {
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "fuzzy_string_baseline": {
+        "method": "token_jaccard",
+        "score": 0,
+        "predicted_duplicate": false
+      },
+      "param2_original_text": {
+        "cosine_similarity": 0.6999062410250679,
+        "predicted_duplicate": false
+      },
+      "param2_indic_normalized": {
+        "cosine_similarity": 0.7018505801204266,
+        "predicted_duplicate": false
+      }
+    }
+  ]
 }

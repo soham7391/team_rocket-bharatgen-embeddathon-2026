@@ -1,8 +1,533 @@
 {
-  "status": "placeholder",
-  "dataset_source": "../data/synthetic_complaints.json",
-  "labeled_pairs_source": "../data/labeled_pairs.csv",
+  "generated_at": "2026-12-17T10:59:26.439Z",
+  "dataset_is_synthetic": true,
+  "dataset_notice": "SYNTHETIC DEMONSTRATION DATASET. These complaints are artificially authored for pre-briefing engineering and evaluation testing. They are NOT real citizen complaints or real government portal records, and non-English examples have not been independently linguistically validated.",
+  "dataset_source": "data/synthetic_complaints.json",
+  "labeled_pairs_source": "data/labeled_pairs.csv",
   "total_complaints": 36,
   "total_labeled_pairs": 38,
-  "notes": "Populate or export specific test query batches here as needed; primary dataset lives in data/."
+  "complaints": [
+    {
+      "complaint_id": "CMP-001",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-002",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-003",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-004",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-005",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-006",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-007",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-008",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-009",
+      "language": "hi-Latn",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-010",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-011",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-012",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-013",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-014",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-015",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-016",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-017",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-018",
+      "language": "hi-Latn",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-019",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-020",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-021",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-022",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-023",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-024",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-025",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-026",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-027",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-028",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-029",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-030",
+      "language": "hi-en-mixed",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-031",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-032",
+      "language": "hi-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-033",
+      "language": "hi-en-mixed",
+      "source": "synthetic_mobile_app",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-034",
+      "language": "en",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-035",
+      "language": "mr-Deva",
+      "source": "synthetic_portal",
+      "is_synthetic": true
+    },
+    {
+      "complaint_id": "CMP-036",
+      "language": "hi-Latn",
+      "source": "synthetic_helpline",
+      "is_synthetic": true
+    }
+  ],
+  "labeled_pairs": [
+    {
+      "pair_id": "PAIR-001",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-002",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same pension payment delay in English and Hindi Devanagari"
+    },
+    {
+      "pair_id": "PAIR-002",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-003",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same pension payment delay in English and Hindi-English code-mixed"
+    },
+    {
+      "pair_id": "PAIR-003",
+      "complaint_id_a": "CMP-004",
+      "complaint_id_b": "CMP-005",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same incorrect pension amount in English and Hindi Devanagari"
+    },
+    {
+      "pair_id": "PAIR-004",
+      "complaint_id_a": "CMP-005",
+      "complaint_id_b": "CMP-006",
+      "is_duplicate": true,
+      "pair_type": "cross_script_hi_mixed",
+      "notes": "Same incorrect pension amount in Hindi Devanagari and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-005",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-008",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same ration denial despite biometric success in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-006",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-009",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_rom",
+      "notes": "Same ration denial in English and Romanized Hindi"
+    },
+    {
+      "pair_id": "PAIR-007",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-011",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same Aadhaar mobile update pending in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-008",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-012",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same Aadhaar mobile update pending in English and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-009",
+      "complaint_id_a": "CMP-013",
+      "complaint_id_b": "CMP-014",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same inflated electricity bill while locked in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-010",
+      "complaint_id_a": "CMP-014",
+      "complaint_id_b": "CMP-015",
+      "is_duplicate": true,
+      "pair_type": "cross_script_hi_mixed",
+      "notes": "Same inflated electricity bill in Hindi Devanagari and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-011",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-017",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mr",
+      "notes": "Same Sector 4 water disruption in English and Marathi"
+    },
+    {
+      "pair_id": "PAIR-012",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-018",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_rom",
+      "notes": "Same Sector 4 water disruption in English and Romanized Hindi"
+    },
+    {
+      "pair_id": "PAIR-013",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-020",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same failed UPI debit without reversal in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-014",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-021",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same failed UPI debit in English and code-mixed with spelling variant pese"
+    },
+    {
+      "pair_id": "PAIR-015",
+      "complaint_id_a": "CMP-022",
+      "complaint_id_b": "CMP-023",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mr",
+      "notes": "Same scholarship disbursement delay in English and Marathi"
+    },
+    {
+      "pair_id": "PAIR-016",
+      "complaint_id_a": "CMP-022",
+      "complaint_id_b": "CMP-024",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same scholarship disbursement delay in English and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-017",
+      "complaint_id_a": "CMP-025",
+      "complaint_id_b": "CMP-026",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same IRCTC ticket refund delay in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-018",
+      "complaint_id_a": "CMP-026",
+      "complaint_id_b": "CMP-027",
+      "is_duplicate": true,
+      "pair_type": "cross_script_hi_mixed",
+      "notes": "Same IRCTC ticket refund delay in Hindi Devanagari and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-019",
+      "complaint_id_a": "CMP-028",
+      "complaint_id_b": "CMP-029",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same income certificate delay in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-020",
+      "complaint_id_a": "CMP-028",
+      "complaint_id_b": "CMP-030",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same income certificate delay in English and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-021",
+      "complaint_id_a": "CMP-031",
+      "complaint_id_b": "CMP-032",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_hi",
+      "notes": "Same LPG subsidy missing in English and Hindi"
+    },
+    {
+      "pair_id": "PAIR-022",
+      "complaint_id_a": "CMP-031",
+      "complaint_id_b": "CMP-033",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mixed",
+      "notes": "Same LPG subsidy missing in English and code-mixed"
+    },
+    {
+      "pair_id": "PAIR-023",
+      "complaint_id_a": "CMP-034",
+      "complaint_id_b": "CMP-035",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_en_mr",
+      "notes": "Same Ward 12 garbage collection issue in English and Marathi"
+    },
+    {
+      "pair_id": "PAIR-024",
+      "complaint_id_a": "CMP-035",
+      "complaint_id_b": "CMP-036",
+      "is_duplicate": true,
+      "pair_type": "cross_lingual_mr_rom",
+      "notes": "Same Ward 12 garbage collection issue in Marathi and Romanized Hindi"
+    },
+    {
+      "pair_id": "PAIR-025",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-004",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_same_dept",
+      "notes": "Both about pension in English but delay vs incorrect amount"
+    },
+    {
+      "pair_id": "PAIR-026",
+      "complaint_id_a": "CMP-002",
+      "complaint_id_b": "CMP-005",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_same_dept",
+      "notes": "Both about pension in Hindi Devanagari but delay vs incorrect amount"
+    },
+    {
+      "pair_id": "PAIR-027",
+      "complaint_id_a": "CMP-003",
+      "complaint_id_b": "CMP-006",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_same_dept",
+      "notes": "Both about pension in code-mixed Hindi-English but delay vs short amount"
+    },
+    {
+      "pair_id": "PAIR-028",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-006",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_same_dept",
+      "notes": "Cross-lingual pension delay vs pension short amount"
+    },
+    {
+      "pair_id": "PAIR-029",
+      "complaint_id_a": "CMP-019",
+      "complaint_id_b": "CMP-025",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_similar_domain",
+      "notes": "Both involve missing refund/reversal in English (UPI vs IRCTC)"
+    },
+    {
+      "pair_id": "PAIR-030",
+      "complaint_id_a": "CMP-021",
+      "complaint_id_b": "CMP-027",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_similar_domain",
+      "notes": "Both mention bank refund delay in code-mixed (UPI vs train ticket)"
+    },
+    {
+      "pair_id": "PAIR-031",
+      "complaint_id_a": "CMP-001",
+      "complaint_id_b": "CMP-022",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_similar_domain",
+      "notes": "Both involve delayed bank credit of govt benefit (pension vs scholarship)"
+    },
+    {
+      "pair_id": "PAIR-032",
+      "complaint_id_a": "CMP-003",
+      "complaint_id_b": "CMP-033",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_similar_domain",
+      "notes": "Both mention money not credited to bank account (pension vs LPG subsidy)"
+    },
+    {
+      "pair_id": "PAIR-033",
+      "complaint_id_a": "CMP-010",
+      "complaint_id_b": "CMP-028",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_similar_domain",
+      "notes": "Both involve pending government application/verification (Aadhaar vs income cert)"
+    },
+    {
+      "pair_id": "PAIR-034",
+      "complaint_id_a": "CMP-016",
+      "complaint_id_b": "CMP-034",
+      "is_duplicate": false,
+      "pair_type": "difficult_negative_same_sector",
+      "notes": "Both municipal civic issues (water supply vs garbage collection)"
+    },
+    {
+      "pair_id": "PAIR-035",
+      "complaint_id_a": "CMP-007",
+      "complaint_id_b": "CMP-013",
+      "is_duplicate": false,
+      "pair_type": "unrelated_negative",
+      "notes": "Ration denial vs electricity billing dispute"
+    },
+    {
+      "pair_id": "PAIR-036",
+      "complaint_id_a": "CMP-011",
+      "complaint_id_b": "CMP-035",
+      "is_duplicate": false,
+      "pair_type": "unrelated_negative",
+      "notes": "Aadhaar update vs municipal garbage collection"
+    },
+    {
+      "pair_id": "PAIR-037",
+      "complaint_id_a": "CMP-018",
+      "complaint_id_b": "CMP-029",
+      "is_duplicate": false,
+      "pair_type": "unrelated_negative",
+      "notes": "Water supply disruption vs income certificate delay"
+    },
+    {
+      "pair_id": "PAIR-038",
+      "complaint_id_a": "CMP-023",
+      "complaint_id_b": "CMP-031",
+      "is_duplicate": false,
+      "pair_type": "unrelated_negative",
+      "notes": "Scholarship delay vs LPG subsidy missing"
+    }
+  ]
 }

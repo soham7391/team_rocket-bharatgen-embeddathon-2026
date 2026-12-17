@@ -6,68 +6,109 @@ export interface RawDuplicateGroup {
   pairwise_similarities: SimilarityPair[];
 }
 
+export interface DuplicateGroupingOptions {
+  /**
+   * Full set of within-cluster pairwise similarities. When provided together
+   * with `similarityThreshold`, grouping enforces complete-linkage cohesion so
+   * transitive chaining (A~B, B~C, A!~C) does not merge unrelated complaints.
+   */
+  allPairs?: SimilarityPair[];
+  similarityThreshold?: number;
+}
+
+function makePairKey(a: string, b: string): string {
+  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
+}
+
 /**
- * Groups duplicate complaints via connected components (Union-Find) over
- * thresholded duplicate pairs. Singletons (complaints with no duplicates) are
- * returned separately as ungrouped complaint IDs.
+ * Groups duplicate complaints over thresholded duplicate pairs.
+ *
+ * When `allPairs` and `similarityThreshold` are supplied, uses deterministic
+ * complete-linkage agglomerative grouping (descending similarity order) so
+ * every pair inside a formed group meets `similarityThreshold`, preventing
+ * misleading transitive chaining (A~B, B~C, A!~C).
  */
 export function formDuplicateGroups(
   allComplaintIds: string[],
-  duplicatePairs: SimilarityPair[]
+  duplicatePairs: SimilarityPair[],
+  options: DuplicateGroupingOptions = {}
 ): {
   groups: RawDuplicateGroup[];
   singleton_ids: string[];
 } {
-  const parent = new Map<string, string>();
+  const validIds = new Set(allComplaintIds);
+  const pairScoreMap = new Map<string, number>();
+
+  if (options.allPairs) {
+    for (const p of options.allPairs) {
+      pairScoreMap.set(makePairKey(p.complaint_id_a, p.complaint_id_b), p.similarity);
+    }
+  } else {
+    for (const p of duplicatePairs) {
+      pairScoreMap.set(makePairKey(p.complaint_id_a, p.complaint_id_b), p.similarity);
+    }
+  }
+
+  const useCompleteLinkage =
+    Array.isArray(options.allPairs) &&
+    typeof options.similarityThreshold === 'number';
+  const threshold = options.similarityThreshold ?? 0;
+
+  // Map each complaint_id to its current component's member list
+  const componentOf = new Map<string, string[]>();
   for (const id of allComplaintIds) {
-    parent.set(id, id);
+    componentOf.set(id, [id]);
   }
 
-  function find(x: string): string {
-    let root = x;
-    while (parent.get(root) !== root) {
-      root = parent.get(root)!;
-    }
-    let curr = x;
-    while (curr !== root) {
-      const next = parent.get(curr)!;
-      parent.set(curr, root);
-      curr = next;
-    }
-    return root;
-  }
+  // Sort candidate edges by descending similarity, then deterministic ID order
+  const sortedEdges = [...duplicatePairs]
+    .filter((p) => validIds.has(p.complaint_id_a) && validIds.has(p.complaint_id_b))
+    .sort((a, b) => {
+      if (b.similarity !== a.similarity) {
+        return b.similarity - a.similarity;
+      }
+      const keyA = makePairKey(a.complaint_id_a, a.complaint_id_b);
+      const keyB = makePairKey(b.complaint_id_a, b.complaint_id_b);
+      return keyA.localeCompare(keyB);
+    });
 
-  function union(a: string, b: string): void {
-    const rootA = find(a);
-    const rootB = find(b);
-    if (rootA !== rootB) {
-      // Deterministic root choice
-      if (rootA < rootB) {
-        parent.set(rootB, rootA);
-      } else {
-        parent.set(rootA, rootB);
+  for (const edge of sortedEdges) {
+    const compA = componentOf.get(edge.complaint_id_a);
+    const compB = componentOf.get(edge.complaint_id_b);
+    if (!compA || !compB || compA === compB) {
+      continue;
+    }
+
+    if (useCompleteLinkage) {
+      let allCrossPairsMeetThreshold = true;
+      for (const memberA of compA) {
+        for (const memberB of compB) {
+          const sim = pairScoreMap.get(makePairKey(memberA, memberB));
+          if (sim === undefined || sim < threshold) {
+            allCrossPairsMeetThreshold = false;
+            break;
+          }
+        }
+        if (!allCrossPairsMeetThreshold) {
+          break;
+        }
+      }
+      if (!allCrossPairsMeetThreshold) {
+        continue;
       }
     }
-  }
 
-  for (const pair of duplicatePairs) {
-    if (parent.has(pair.complaint_id_a) && parent.has(pair.complaint_id_b)) {
-      union(pair.complaint_id_a, pair.complaint_id_b);
+    const merged = [...compA, ...compB];
+    for (const id of merged) {
+      componentOf.set(id, merged);
     }
   }
 
-  const componentMembers = new Map<string, string[]>();
-  for (const id of allComplaintIds) {
-    const root = find(id);
-    const list = componentMembers.get(root) ?? [];
-    list.push(id);
-    componentMembers.set(root, list);
-  }
-
+  const uniqueComponents = new Set<string[]>(componentOf.values());
   const groups: RawDuplicateGroup[] = [];
   const singletonIds: string[] = [];
 
-  const sortedComponents = Array.from(componentMembers.values())
+  const sortedComponents = Array.from(uniqueComponents)
     .map((members) => [...members].sort())
     .sort((a, b) => a[0].localeCompare(b[0]));
 

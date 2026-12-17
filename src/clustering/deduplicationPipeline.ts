@@ -95,7 +95,11 @@ export async function runDeduplicationPipeline(
 
   const { groups: rawGroups, singleton_ids } = formDuplicateGroups(
     processedComplaints.map((c) => c.complaint_id),
-    comparison.duplicate_pairs
+    comparison.duplicate_pairs,
+    {
+      allPairs: comparison.all_pairs,
+      similarityThreshold
+    }
   );
 
   const duplicateGroups = attachRepresentatives(rawGroups, batchResult.embeddings);

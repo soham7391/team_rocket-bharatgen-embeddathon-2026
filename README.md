@@ -2,7 +2,7 @@
 
 Submission for **BharatGen Embeddathon 2026** (Techfest IIT Bombay) by Team Rocket.
 
-SamvadSetu groups duplicate citizen and consumer grievances written across English, Hindi (Devanagari), Marathi, Romanized Hindi/Marathi, and code-mixed text (Hinglish/Minglish) using **BharatGen Param 2 Embedding**. No ticket is deleted: each duplicate cluster keeps a centroid-based representative complaint, the total affected user count, and all linked ticket IDs with similarity scores.
+SamvadSetu groups duplicate citizen and consumer grievances written across English (`en`), Hindi Devanagari (`hi-Deva`), Marathi Devanagari (`mr-Deva`), Romanized Hindi (`hi-Latn`), and Hindi-English code-mixed text (`hi-en-mixed`) using **BharatGen Param 2 Embedding** (`param2-embedding`). No ticket is deleted: each duplicate cluster keeps a centroid-based representative complaint, the count of grouped complaint records, and all linked ticket IDs with cosine similarity scores.
 
 ## 1. Why This Matters in India
 
@@ -13,8 +13,8 @@ Citizen helplines and public grievance portals receive the same issue phrased ac
 1. **Ingestion and Validation** (`src/ingestion/`): Validates JSON or CSV complaint batches with `zod` / `csv-parse`, preserves original `text`, and strips ground-truth metadata (`metadata.synthetic_issue_group`) via `toPipelineComplaints()` before any processing.
 2. **Deterministic Preprocessing** (`src/preprocessing/`): Applies Unicode NFC normalization, whitespace/punctuation cleanup (preserving Devanagari danda `।`), Latin-only lowercasing, and an optional Romanized spelling-variant map (`INDIC_NORMALIZATION_ENABLED`) into a separate `normalized_text` field.
 3. **Param 2 Embeddings and Disk Cache** (`src/embeddings/`): Calls BharatGen's `/v1/embeddings` endpoint exclusively through `Param2EmbeddingProvider`, caching returned vectors on disk under `.cache/embeddings/` by content hash so repeated runs do not re-call the API.
-4. **Clustering and Grouping** (`src/clustering/`): Runs classical spherical K-means (`KMeansClusterer`, or `PassthroughSingleClusterer` when `CLUSTERING_ALGORITHM=single-cluster`), computes within-cluster cosine similarity, links pairs at or above `SIMILARITY_THRESHOLD` (`0.8`) via Union-Find connected components, and selects the cluster representative by highest mean pairwise cosine similarity.
-5. **Group Output**: Returns every cluster with `representative_complaint_id`, `representative_centrality_score`, `affected_user_count`, `member_complaint_ids`, `member_similarities`, and `pairwise_similarities`, alongside ungrouped singletons.
+4. **Clustering and Grouping** (`src/clustering/`): Supports exact all-pairs comparison (`single-cluster`, preferred for small/medium batches such as the 36-record synthetic dataset so candidate partitioning does not miss duplicate pairs) or classical spherical K-means (`kmeans`). Computes within-cluster cosine similarity, groups pairs at or above `SIMILARITY_THRESHOLD` (`0.8`) using complete-linkage agglomerative grouping (preventing transitive similarity chaining where `A~B` and `B~C` would otherwise merge dissimilar `A` and `C`), and selects the cluster representative by highest mean pairwise cosine similarity.
+5. **Group Output**: Returns every cluster with `representative_complaint_id`, `representative_centrality_score`, `affected_user_count` (representing the number of complaint records in the cluster, not verified distinct individuals), `member_complaint_ids`, `member_similarities` (cosine similarity, not duplicate probability), and `pairwise_similarities`, alongside ungrouped singletons.
 
 ## 3. Compliance and Param 2 API Calls
 
@@ -27,9 +27,9 @@ Citizen helplines and public grievance portals receive the same issue phrased ac
     3. `npm run evaluate` (`src/evaluation/runEvaluation.ts`) for CLI evaluation and threshold sweeps.
   - All environment values (`PARAM2_API_URL`, `PARAM2_API_KEY`, `PARAM2_MODEL_ID`, `PARAM2_TIMEOUT_MS`) are loaded from `.env` and never hardcoded.
 
-## 4. Evaluation Results
+## 4. Exploratory Synthetic-Dataset Evaluation
 
-Evaluated on `data/labeled_pairs.csv` (38 labeled pairs across 36 complaints: 24 positive cross-lingual/code-mixed pairs and 14 negative pairs including hard same-department negatives) using `npm run evaluate`:
+Evaluated on `data/labeled_pairs.csv` (38 labeled pairs across 36 synthetic complaints: 24 positive cross-lingual/code-mixed pairs and 14 negative pairs including hard same-department negatives) using `npm run evaluate`. Reproducible outputs are saved to `evaluation/test_queries.json`, `evaluation/predictions.json`, `evaluation/metrics.json`, and `evaluation/model_call_manifest.json`.
 
 | Method | Threshold | Precision | Recall | F1 | Accuracy | TP / FP / TN / FN |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -80,9 +80,11 @@ Web UI and REST API (`src/app.ts`, `src/api/routes.ts`):
 ## 7. Known Limitations
 
 - The evaluation dataset is small and synthetic (36 complaints, 38 labeled pairs); real portal traffic will have noisier typos, multi-issue tickets, and domain drift.
+- Similarity threshold `0.80` was selected on this same 38-pair synthetic set, so reported metrics represent exploratory synthetic-dataset evaluation rather than independent real-world test performance.
+- Cosine similarity scores measure vector alignment, not calibrated duplicate probability.
+- Cluster record counts (`affected_user_count`) count grouped complaint records, not verified distinct affected users.
 - Non-English synthetic examples have not been independently audited by professional linguists across all regional dialects.
-- Threshold `0.80` was tuned on this 38-pair set and should be re-calibrated if applied to a different domain or Matryoshka dimension (`1024`, `512`, `256`).
-- `KMeansClusterer` defaults to `k = round(sqrt(n))` unless `k` is passed explicitly; large production batches may require tuning `k` or switching to `single-cluster` for exact pairwise recall.
+- `KMeansClusterer` defaults to `k = round(sqrt(n))` unless `k` is passed explicitly; `single-cluster` exact all-pairs comparison is recommended for small/medium batches (`CLUSTERING_ALGORITHM=single-cluster`).
 
 ## 8. Open-Source Packages
 

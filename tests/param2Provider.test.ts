@@ -140,6 +140,15 @@ describe('Param2EmbeddingProvider and EmbeddingCache', () => {
     ]);
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(second.embeddings[0].vector).toEqual([0.6, 0.8]);
+
+    const stats = provider.getCallStats();
+    expect(stats.api_requests_total).toBe(1);
+    expect(stats.api_requests_succeeded).toBe(1);
+    expect(stats.api_requests_failed).toBe(0);
+    expect(stats.cache_hits).toBe(1);
+    expect(stats.cache_misses).toBe(1);
+    expect(stats.returned_dimension).toBe(2);
+    expect(stats.last_status).toBe('success');
   });
 
   it('uses distinct cache keys when dimensions or instruction differ', () => {

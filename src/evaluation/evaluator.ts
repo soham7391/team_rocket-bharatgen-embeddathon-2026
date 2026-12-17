@@ -58,6 +58,31 @@ export interface ComparisonReportEntry {
   notes: string;
 }
 
+export interface PairComparisonRecord {
+  pair_id: string;
+  complaint_id_a: string;
+  complaint_id_b: string;
+  pair_type: string;
+  actual_duplicate: boolean;
+  exact_string_baseline: {
+    score: number;
+    predicted_duplicate: boolean;
+  };
+  fuzzy_string_baseline: {
+    method: string;
+    score: number;
+    predicted_duplicate: boolean;
+  };
+  param2_original_text: {
+    cosine_similarity: number;
+    predicted_duplicate: boolean;
+  };
+  param2_indic_normalized: {
+    cosine_similarity: number;
+    predicted_duplicate: boolean;
+  };
+}
+
 export interface EvaluationComparisonReport {
   dataset_is_synthetic: boolean;
   total_labeled_pairs: number;
@@ -66,6 +91,7 @@ export interface EvaluationComparisonReport {
     param2_original_text: ThresholdSweepEntry[];
     param2_indic_normalized: ThresholdSweepEntry[];
   };
+  pair_predictions?: PairComparisonRecord[];
 }
 
 export function evaluateBaselineOnPairs(
@@ -312,6 +338,38 @@ export async function buildFullComparisonReport(
     }
   );
 
+  const pairPredictions: PairComparisonRecord[] = pairs.map((pair, idx) => {
+    const exactPred = exactEval.predictions[idx];
+    const fuzzyPred = fuzzyEval.predictions[idx];
+    const rawScore = rawParam2.pair_scores[idx].score;
+    const normScore = normalizedParam2.pair_scores[idx].score;
+
+    return {
+      pair_id: pair.pair_id,
+      complaint_id_a: pair.complaint_id_a,
+      complaint_id_b: pair.complaint_id_b,
+      pair_type: pair.pair_type,
+      actual_duplicate: pair.is_duplicate,
+      exact_string_baseline: {
+        score: exactPred.score,
+        predicted_duplicate: exactPred.predicted_duplicate
+      },
+      fuzzy_string_baseline: {
+        method: fuzzyMethod,
+        score: fuzzyPred.score,
+        predicted_duplicate: fuzzyPred.predicted_duplicate
+      },
+      param2_original_text: {
+        cosine_similarity: rawScore,
+        predicted_duplicate: rawScore >= rawParam2.best_threshold
+      },
+      param2_indic_normalized: {
+        cosine_similarity: normScore,
+        predicted_duplicate: normScore >= normalizedParam2.best_threshold
+      }
+    };
+  });
+
   return {
     dataset_is_synthetic: complaints.every((c) => c.is_synthetic),
     total_labeled_pairs: pairs.length,
@@ -335,19 +393,20 @@ export async function buildFullComparisonReport(
         status: 'evaluated',
         threshold: rawParam2.best_threshold,
         metrics: rawParam2.best_metrics,
-        notes: 'Param 2 Embedding on original text (best F1 threshold from sweep).'
+        notes: 'Param 2 Embedding on original text (best F1 threshold from sweep on synthetic set).'
       },
       {
         track: 'param2_indic_normalized',
         status: 'evaluated',
         threshold: normalizedParam2.best_threshold,
         metrics: normalizedParam2.best_metrics,
-        notes: 'Param 2 Embedding on Indic-normalized text (best F1 threshold from sweep).'
+        notes: 'Param 2 Embedding on Indic-normalized text (best F1 threshold from sweep on synthetic set).'
       }
     ],
     threshold_sweeps: {
       param2_original_text: rawParam2.sweep,
       param2_indic_normalized: normalizedParam2.sweep
-    }
+    },
+    pair_predictions: pairPredictions
   };
 }

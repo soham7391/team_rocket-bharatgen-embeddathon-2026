@@ -154,4 +154,30 @@ describe('Embedding Abstraction & Fixture-Based Clustering Mechanics', () => {
       code: 'DIMENSION_MISMATCH'
     });
   });
+
+  it('prevents transitive similarity chaining (A~B, B~C, A!~C) from merging dissimilar complaints', async () => {
+    // cos(A, B) = 0.85 >= 0.80, cos(B, C) = 0.85 >= 0.80, but cos(A, C) = 0.445 < 0.80
+    const chainComplaints: ComplaintRecord[] = [
+      { complaint_id: 'CHAIN-A', text: 'Pension delay', language: 'en', source: 'test', is_synthetic: true },
+      { complaint_id: 'CHAIN-B', text: 'Pension issue', language: 'en', source: 'test', is_synthetic: true },
+      { complaint_id: 'CHAIN-C', text: 'Pension wrong amount', language: 'en', source: 'test', is_synthetic: true }
+    ];
+
+    const chainProvider = new FixtureEmbeddingProvider({
+      'CHAIN-A': [0.85, 0.52678, 0],
+      'CHAIN-B': [1, 0, 0],
+      'CHAIN-C': [0.85, -0.52678, 0]
+    });
+
+    const result = await runDeduplicationPipeline(chainComplaints, {
+      embeddingProvider: chainProvider,
+      clusteringStrategy: new PassthroughSingleClusterer(),
+      similarityThreshold: 0.8,
+      allowTestFixture: true
+    });
+
+    expect(result.duplicate_groups).toHaveLength(1);
+    expect(result.duplicate_groups[0].member_complaint_ids).toEqual(['CHAIN-A', 'CHAIN-B']);
+    expect(result.singleton_complaint_ids).toEqual(['CHAIN-C']);
+  });
 });
