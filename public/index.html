@@ -429,6 +429,19 @@
         color: var(--text-muted);
         font-size: 0.84rem;
       }
+
+      button.text-toggle-btn {
+        display: inline;
+        width: auto;
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin-left: 6px;
+        color: var(--accent);
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: underline;
+      }
     </style>
   </head>
   <body>
@@ -464,7 +477,9 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
         <div class="upload-row">
           <label for="csvFileInput">Upload CSV or JSON file:</label>
           <input id="csvFileInput" type="file" accept=".csv,.json,text/csv,application/json" />
-          <span id="fileMeta" class="muted">CSV requires columns: complaint_id, text, language</span>
+          <label for="csvMaxRowsInput">Max CSV rows:</label>
+          <input id="csvMaxRowsInput" type="number" min="1" max="500" step="1" value="25" style="width: 84px" />
+          <span id="fileMeta" class="muted">Maps common ID, text, and language column aliases (default 25 rows max)</span>
         </div>
 
         <div class="controls">
@@ -567,6 +582,7 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
       const apiStatusPill = document.getElementById('apiStatusPill');
       const complaintsInput = document.getElementById('complaintsInput');
       const csvFileInput = document.getElementById('csvFileInput');
+      const csvMaxRowsInput = document.getElementById('csvMaxRowsInput');
       const fileMeta = document.getElementById('fileMeta');
       const thresholdInput = document.getElementById('thresholdInput');
       const clusteringSelect = document.getElementById('clusteringSelect');
@@ -593,6 +609,8 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
       const inputButtons = [loadSamplesBtn, validateBtn, dedupBtn, clearBtn];
       const evalButtons = [evalBaselineBtn, evalParam2Btn];
       let uploadedFileType = null;
+      let lastUploadedCsvRaw = null;
+      let lastUploadedCsvName = null;
 
       function setBanner(el, message, type, isLoading = false) {
         if (!message) {
@@ -634,6 +652,32 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
         return box;
       }
 
+      function renderExpandableText(rawText, className = '', maxChars = 220) {
+        const text = typeof rawText === 'string' ? rawText : '';
+        if (text.length <= maxChars) {
+          return makeEl('div', className, text);
+        }
+
+        const preview = `${text.slice(0, maxChars).trimEnd()}...`;
+        const wrapper = makeEl('div', className);
+        const span = makeEl('span', '', preview);
+        const toggleBtn = makeEl('button', 'text-toggle-btn', 'Show more');
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+
+        let expanded = false;
+        toggleBtn.addEventListener('click', () => {
+          expanded = !expanded;
+          span.textContent = expanded ? text : preview;
+          toggleBtn.textContent = expanded ? 'Show less' : 'Show more';
+          toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
+
+        wrapper.appendChild(span);
+        wrapper.appendChild(toggleBtn);
+        return wrapper;
+      }
+
       function formatApiError(status, payload) {
         if (status === 503 && payload && payload.error === 'PROVIDER_NOT_CONFIGURED') {
           return (
@@ -661,6 +705,13 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
           return `HTTP ${status} (${payload.error || 'INVALID_REQUEST'}): ${issues.join('; ')}`;
         }
 
+        if (status === 413 || (payload && payload.error === 'PAYLOAD_TOO_LARGE')) {
+          return (
+            `HTTP 413 (PAYLOAD_TOO_LARGE): ` +
+            ((payload && payload.message) || 'Request body exceeded the server limit. Reduce Max CSV rows or submit fewer complaints.')
+          );
+        }
+
         return `HTTP ${status}: ${(payload && (payload.message || payload.error)) || 'Request failed'}`;
       }
 
@@ -669,12 +720,171 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
         try {
           return text ? JSON.parse(text) : {};
         } catch {
-          return { message: text || `Non-JSON response (HTTP ${res.status})` };
+          if (res.status === 413 || /PayloadTooLargeError|request entity too large/i.test(text)) {
+            return {
+              error: 'PAYLOAD_TOO_LARGE',
+              message: 'Request body exceeded the server limit. Reduce Max CSV rows or submit fewer complaints.'
+            };
+          }
+          const cleanText = text
+            .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const summary = cleanText.length > 220 ? `${cleanText.slice(0, 220)}...` : cleanText;
+          return { message: summary || `Non-JSON response (HTTP ${res.status})` };
         }
       }
 
       function stripBom(text) {
         return text.replace(/^\uFEFF/, '');
+      }
+
+      function parseCsvRows(rawText) {
+        const text = stripBom(rawText);
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                cell += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cell += ch;
+            }
+            continue;
+          }
+
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && text[i + 1] === '\n') {
+              i++;
+            }
+            row.push(cell);
+            cell = '';
+            if (row.some((c) => c.trim() !== '')) {
+              rows.push(row);
+            }
+            row = [];
+          } else {
+            cell += ch;
+          }
+        }
+
+        if (cell.length > 0 || row.length > 0) {
+          row.push(cell);
+          if (row.some((c) => c.trim() !== '')) {
+            rows.push(row);
+          }
+        }
+
+        return rows;
+      }
+
+      function escapeCsvCell(value) {
+        const str = value === undefined || value === null ? '' : String(value);
+        if (/[",\r\n]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
+
+      function serializeCsv(headers, rows) {
+        const lines = [headers.map(escapeCsvCell).join(',')];
+        for (const r of rows) {
+          lines.push(r.map(escapeCsvCell).join(','));
+        }
+        return lines.join('\n');
+      }
+
+      function parseMaxCsvRows() {
+        const raw = csvMaxRowsInput.value.trim();
+        const parsed = Number(raw);
+        if (!raw || !Number.isInteger(parsed) || parsed < 1 || parsed > 500) {
+          throw new Error('Max CSV rows must be a whole number between 1 and 500.');
+        }
+        return parsed;
+      }
+
+      function findHeaderIndex(normalizedHeaders, aliases) {
+        for (const alias of aliases) {
+          const idx = normalizedHeaders.indexOf(alias);
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      }
+
+      function normalizeUploadedCsv(rawText, maxRows) {
+        const cleaned = stripBom(rawText);
+        const rows = parseCsvRows(cleaned);
+        if (rows.length === 0) {
+          return { normalizedCsv: cleaned, statusNote: 'CSV is empty.' };
+        }
+
+        const rawHeaders = rows[0].map((h) => h.trim());
+        const normalizedHeaders = rawHeaders.map((h) => h.toLowerCase().replace(/[\s-]+/g, '_'));
+        const dataRows = rows.slice(1);
+        const totalRows = dataRows.length;
+        const cappedRows = dataRows.slice(0, maxRows);
+        const rowNote = totalRows > maxRows
+          ? `Showing first ${cappedRows.length} of ${totalRows} rows.`
+          : `Showing all ${totalRows} rows.`;
+
+        const idIdx = findHeaderIndex(normalizedHeaders, ['complaint_id', 'id', 'ticket_id', 'grievance_id', 'case_id']);
+        const textIdx = findHeaderIndex(normalizedHeaders, ['text', 'complaint', 'grievance', 'description', 'message']);
+        const langIdx = findHeaderIndex(normalizedHeaders, ['language', 'lang']);
+        const sourceIdx = findHeaderIndex(normalizedHeaders, ['source']);
+        const syntheticIdx = findHeaderIndex(normalizedHeaders, ['is_synthetic']);
+
+        if (textIdx === -1) {
+          const rawOut = totalRows > maxRows ? serializeCsv(rawHeaders, cappedRows) : cleaned;
+          return {
+            normalizedCsv: rawOut,
+            statusNote: `Detected columns (${rawHeaders.join(', ')}) - no text column found, left raw for validation. ${rowNote}`
+          };
+        }
+
+        const outHeaders = [];
+        if (idIdx !== -1) outHeaders.push('complaint_id');
+        outHeaders.push('text');
+        outHeaders.push('language');
+        if (sourceIdx !== -1) outHeaders.push('source');
+        if (syntheticIdx !== -1) outHeaders.push('is_synthetic');
+
+        const outRows = cappedRows.map((r) => {
+          const out = [];
+          if (idIdx !== -1) out.push((r[idIdx] ?? '').trim());
+          out.push(r[textIdx] ?? '');
+          if (langIdx !== -1) {
+            out.push((r[langIdx] ?? '').trim());
+          } else {
+            out.push('other');
+          }
+          if (sourceIdx !== -1) out.push((r[sourceIdx] ?? '').trim());
+          if (syntheticIdx !== -1) out.push((r[syntheticIdx] ?? '').trim());
+          return out;
+        });
+
+        const mappedDisplay = outHeaders
+          .map((h) => (h === 'language' && langIdx === -1 ? 'language=other' : h))
+          .join(', ');
+
+        return {
+          normalizedCsv: serializeCsv(outHeaders, outRows),
+          statusNote: `Detected columns (${rawHeaders.join(', ')}) -> mapped to (${mappedDisplay}). ${rowNote}`
+        };
       }
 
       function looksLikeCsv(raw) {
@@ -866,10 +1076,10 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
                 `Representative: ${group.representative_complaint_id}${centralityText}`
               )
             );
-            repBox.appendChild(makeEl('div', '', repComplaint ? repComplaint.text : ''));
+            repBox.appendChild(renderExpandableText(repComplaint ? repComplaint.text : ''));
             if (repComplaint?.normalized_text && repComplaint.normalized_text !== repComplaint.text) {
               repBox.appendChild(
-                makeEl('div', 'muted', `Normalized: ${repComplaint.normalized_text}`)
+                renderExpandableText(`Normalized: ${repComplaint.normalized_text}`, 'muted')
               );
             }
             card.appendChild(repBox);
@@ -892,9 +1102,11 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
               tr.appendChild(makeEl('td', 'mono', detectScriptOrLanguageLabel(item)));
 
               const textTd = makeEl('td');
-              textTd.appendChild(makeEl('div', '', item?.text ?? ''));
+              textTd.appendChild(renderExpandableText(item?.text ?? ''));
               if (item?.normalized_text && item.normalized_text !== item.text) {
-                textTd.appendChild(makeEl('div', 'muted', `Normalized: ${item.normalized_text}`));
+                textTd.appendChild(
+                  renderExpandableText(`Normalized: ${item.normalized_text}`, 'muted')
+                );
               }
               tr.appendChild(textTd);
 
@@ -972,7 +1184,9 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
             const tr = makeEl('tr');
             tr.appendChild(makeEl('td', 'mono', id));
             tr.appendChild(makeEl('td', 'mono', detectScriptOrLanguageLabel(item)));
-            tr.appendChild(makeEl('td', '', item?.text ?? ''));
+            const singletonTextTd = makeEl('td');
+            singletonTextTd.appendChild(renderExpandableText(item?.text ?? ''));
+            tr.appendChild(singletonTextTd);
             tbody.appendChild(tr);
           }
           table.appendChild(tbody);
@@ -1076,8 +1290,33 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
         }
       }
 
+      function applyUploadedCsv(rawText, fileName) {
+        const maxRows = parseMaxCsvRows();
+        const result = normalizeUploadedCsv(rawText, maxRows);
+        uploadedFileType = 'csv';
+        complaintsInput.value = result.normalizedCsv;
+        fileMeta.textContent = `${fileName}: ${result.statusNote}`;
+        setBanner(
+          statusBanner,
+          `Loaded ${fileName}. ${result.statusNote} Click "Validate Input" or "Group Duplicate Complaints".`,
+          'info'
+        );
+      }
+
       complaintsInput.addEventListener('input', () => {
         uploadedFileType = null;
+        lastUploadedCsvRaw = null;
+        lastUploadedCsvName = null;
+      });
+
+      csvMaxRowsInput.addEventListener('change', () => {
+        if (lastUploadedCsvRaw && lastUploadedCsvName) {
+          try {
+            applyUploadedCsv(lastUploadedCsvRaw, lastUploadedCsvName);
+          } catch (err) {
+            setBanner(statusBanner, err.message, 'error');
+          }
+        }
       });
 
       csvFileInput.addEventListener('change', async (event) => {
@@ -1086,16 +1325,23 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
         try {
           const content = stripBom(await file.text());
           const lowerName = file.name.toLowerCase();
-          uploadedFileType = lowerName.endsWith('.csv')
-            ? 'csv'
-            : lowerName.endsWith('.json')
-              ? 'json'
-              : null;
+          if (lowerName.endsWith('.csv')) {
+            lastUploadedCsvRaw = content;
+            lastUploadedCsvName = file.name;
+            applyUploadedCsv(content, file.name);
+            return;
+          }
+
+          lastUploadedCsvRaw = null;
+          lastUploadedCsvName = null;
+          uploadedFileType = lowerName.endsWith('.json') ? 'json' : null;
           complaintsInput.value = content;
           fileMeta.textContent = `Loaded file: ${file.name} (${file.size} bytes)`;
           setBanner(statusBanner, `Loaded ${file.name}. Click "Validate Input" or "Group Duplicate Complaints".`, 'info');
         } catch (err) {
           uploadedFileType = null;
+          lastUploadedCsvRaw = null;
+          lastUploadedCsvName = null;
           setBanner(statusBanner, `Failed to read file: ${err.message}`, 'error');
         }
       });
@@ -1110,6 +1356,8 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
               throw new Error(formatApiError(res.status, data));
             }
             uploadedFileType = 'json';
+            lastUploadedCsvRaw = null;
+            lastUploadedCsvName = null;
             complaintsInput.value = JSON.stringify(data.complaints, null, 2);
             csvFileInput.value = '';
             fileMeta.textContent = `Loaded ${data.complaint_count} synthetic complaints (${data.labeled_pair_count} labeled pairs available).`;
@@ -1184,9 +1432,11 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
 
       clearBtn.addEventListener('click', () => {
         uploadedFileType = null;
+        lastUploadedCsvRaw = null;
+        lastUploadedCsvName = null;
         complaintsInput.value = '';
         csvFileInput.value = '';
-        fileMeta.textContent = 'CSV requires columns: complaint_id, text, language';
+        fileMeta.textContent = 'Maps common ID, text, and language column aliases (default 25 rows max)';
         resetResultsToEmptyState();
         setBanner(statusBanner, '', 'info');
       });
