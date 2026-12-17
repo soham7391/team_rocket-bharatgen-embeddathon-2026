@@ -20,27 +20,30 @@ src/
 │   └── indicNormalizer.ts             # Romanized variant dictionary + Levenshtein fuzzy utility
 ├── embeddings/
 │   ├── types.ts                       # EmbeddingProvider interface, batch validation, typed errors
-│   ├── param2Provider.ts              # Unconfigured Param 2 placeholder
+│   ├── param2Provider.ts              # Param 2 Embedding API client (/v1/embeddings)
+│   ├── embeddingCache.ts              # SHA-256 disk cache (.cache/embeddings/)
 │   └── fixtureProvider.ts             # Test-only fixture vector provider
 ├── similarity/
 │   └── cosineSimilarity.ts            # Dimension-checked, zero-safe, clamped cosine similarity
 ├── clustering/
 │   ├── types.ts                       # ClusteringStrategy, CandidateCluster, DuplicateGroup
-│   ├── kmeansClusterer.ts             # Spherical K-means (pending 4 PM confirmation) + Passthrough fallback
+│   ├── kmeansClusterer.ts             # Spherical K-means + Passthrough fallback
 │   ├── withinClusterSimilarity.ts     # Pairwise within-cluster cosine similarity
 │   ├── duplicateGrouping.ts           # Union-Find connected components
-│   ├── representativeSelection.ts     # Centrality-based representative complaint selector
+│   ├── representativeSelection.ts     # Centrality-based representative + affected user count
 │   └── deduplicationPipeline.ts       # End-to-end orchestrator
 ├── baselines/
 │   └── stringBaselines.ts             # Exact normalized, token Jaccard, Levenshtein similarity
 ├── evaluation/
 │   ├── metrics.ts                     # TP, FP, TN, FN, Precision, Recall, F1, Accuracy
-│   └── evaluator.ts                   # Baseline evaluator & 4-track comparison report
+│   ├── evaluator.ts                   # Baseline evaluator, threshold sweep, 4-track report
+│   └── runEvaluation.ts               # CLI evaluation runner (npm run evaluate)
 ├── data/
 │   └── datasetLoader.ts               # Loads data/synthetic_complaints.json & data/labeled_pairs.csv
 ├── api/routes.ts                      # Express API router
-├── app.ts                             # Express app factory
-└── server.ts                          # Entry point
+├── app.ts                             # Express app factory (serves /api and public/)
+├── server.ts                          # Entry point
+└── ../public/index.html               # Lightweight web UI for clustering and evaluation
 ```
 
 ## Data Flow

@@ -32,10 +32,17 @@ export interface SimilarityPair {
   cluster_id: string;
 }
 
+export interface MemberSimilarity {
+  complaint_id: string;
+  similarity_to_representative: number;
+}
+
 export interface DuplicateGroup {
   group_id: string;
   representative_complaint_id: string;
   representative_centrality_score: number;
+  affected_user_count: number;
   member_complaint_ids: string[];
+  member_similarities: MemberSimilarity[];
   pairwise_similarities: SimilarityPair[];
 }

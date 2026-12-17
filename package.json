@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
+    "evaluate": "tsx src/evaluation/runEvaluation.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

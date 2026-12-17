@@ -109,14 +109,21 @@ describe('Embedding Abstraction & Fixture-Based Clustering Mechanics', () => {
     );
     expect(groupA).toBeDefined();
     expect(groupA!.member_complaint_ids).toEqual(['A1', 'A2', 'A3']);
+    expect(groupA!.affected_user_count).toBe(3);
     // A2 has highest mean cosine similarity to A1 and A3
     expect(groupA!.representative_complaint_id).toBe('A2');
+    expect(groupA!.member_similarities).toHaveLength(3);
+    expect(groupA!.member_similarities[0]).toEqual({
+      complaint_id: 'A2',
+      similarity_to_representative: 1
+    });
 
     const groupB = result.duplicate_groups.find((g) =>
       g.member_complaint_ids.includes('B1')
     );
     expect(groupB).toBeDefined();
     expect(groupB!.member_complaint_ids).toEqual(['B1', 'B2']);
+    expect(groupB!.affected_user_count).toBe(2);
   });
 
   it('supports swapping KMeansClusterer for PassthroughSingleClusterer without changing output', async () => {

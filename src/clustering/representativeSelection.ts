@@ -77,11 +77,39 @@ export function attachRepresentatives(
 
   return rawGroups.map((group) => {
     const rep = selectRepresentativeComplaint(group.member_complaint_ids, embeddingMap);
+    const repEmbedding = embeddingMap.get(rep.representative_complaint_id);
+    if (!repEmbedding) {
+      throw new Error(`Missing embedding for representative "${rep.representative_complaint_id}".`);
+    }
+
+    const memberSimilarities = group.member_complaint_ids
+      .map((memberId) => {
+        const memberEmbedding = embeddingMap.get(memberId);
+        if (!memberEmbedding) {
+          throw new Error(`Missing embedding for member "${memberId}".`);
+        }
+        const similarity =
+          memberId === rep.representative_complaint_id
+            ? 1
+            : cosineSimilarity(memberEmbedding.vector, repEmbedding.vector);
+        return {
+          complaint_id: memberId,
+          similarity_to_representative: similarity
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.similarity_to_representative - a.similarity_to_representative ||
+          a.complaint_id.localeCompare(b.complaint_id)
+      );
+
     return {
       group_id: group.group_id,
       representative_complaint_id: rep.representative_complaint_id,
       representative_centrality_score: rep.centrality_score,
+      affected_user_count: group.member_complaint_ids.length,
       member_complaint_ids: group.member_complaint_ids,
+      member_similarities: memberSimilarities,
       pairwise_similarities: group.pairwise_similarities
     };
   });

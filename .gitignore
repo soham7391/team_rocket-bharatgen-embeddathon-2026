@@ -4,6 +4,7 @@ node_modules/
 # Build output
 dist/
 coverage/
+.cache/
 
 # Environment variables and secrets
 .env

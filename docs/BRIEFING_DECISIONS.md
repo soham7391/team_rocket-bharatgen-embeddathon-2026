@@ -1,23 +1,23 @@
-# 4 PM Technical Briefing — Open Questions & Decisions Log
+# Technical Decisions Log (BharatGen Embeddathon 2026)
 
-This document tracks unresolved competition rules and technical specifications to be confirmed during the **4 PM IST Briefing (16 December 2026)** before the **6 PM IST** build window opens.
+This log records the final confirmed technical parameters and design choices for the submission.
 
-## 1. Model & Algorithm Restrictions
+## 1. Model & Algorithm Compliance
 
-- **Q1 (Classical Clustering)**: Is classical spherical K-means candidate clustering (`KMeansClusterer`) explicitly permitted under the "Param 2 Embedding must be the ONLY AI model" rule?
-  - *Mitigation already built*: `ClusteringStrategy` is modular; if K-means is disallowed, switch `CLUSTERING_ALGORITHM=single-cluster` (`PassthroughSingleClusterer`) with zero pipeline rewrite.
-- **Q2 (Classical String Normalization)**: Are deterministic Romanized spelling dictionaries and Levenshtein fuzzy utilities permitted as preprocessing?
+- **Single AI Model Rule**: `Param2EmbeddingProvider` (`src/embeddings/param2Provider.ts`) is the only AI model client in the codebase. No LLMs, secondary embedding models, neural rerankers, or neural transliteration libraries are used.
+- **Classical Clustering**: Spherical K-means (`KMeansClusterer` in `src/clustering/kmeansClusterer.ts`) is used as an optional classical candidate-grouping step, with `PassthroughSingleClusterer` (`CLUSTERING_ALGORITHM=single-cluster`) retained as a deterministic single-cluster fallback.
+- **Classical Text Normalization**: Deterministic Unicode NFC cleanup, Latin lowercasing, punctuation normalization, and a conservative Romanized spelling map (`INDIC_NORMALIZATION_ENABLED`) run before embedding without mutating original complaint text.
 
-## 2. Param 2 API Specification (Expected at 4 PM / 6 PM)
+## 2. Confirmed Param 2 API Specification
 
-- **Q3**: Exact base URL / endpoint path for Param 2 Embeddings.
-- **Q4**: Authentication mechanism (Bearer token, `x-api-key`, header name).
-- **Q5**: Request JSON schema (field names for input texts, model ID, optional instruction/task prefix).
-- **Q6**: Response JSON schema (embedding vector path, dimension size, usage metadata).
-- **Q7**: Rate limits, max batch size, max token/character limit per complaint, and timeout expectations.
+- **Endpoint**: OpenAI-compatible vLLM `POST /v1/embeddings` (configured via `PARAM2_API_URL`, normalized by `resolveEmbeddingsUrl()`).
+- **Authentication**: `Authorization: Bearer <PARAM2_API_KEY>`.
+- **Model ID**: `param2-embedding` (configured via `PARAM2_MODEL_ID`).
+- **Vector Output**: 2048-dimensional L2-normalized vectors by default (supports optional `dimensions` and `instruction` fields).
+- **Quota Protection**: Local SHA-256 keyed JSON disk cache (`.cache/embeddings/`, git-ignored) prevents redundant API calls during threshold tuning and repeated runs.
 
-## 3. Dataset & Evaluation Rules
+## 3. Threshold Calibration & Evaluation
 
-- **Q8**: Will BharatGen provide an official grievance dataset or evaluation split, or are teams expected to curate/augment their own?
-- **Q9**: Are there specific evaluation metrics (e.g., F1 on pairs vs. cluster purity / ARI / NMI) required for final judging?
-- **Q10**: What is the required disclosure format for model calls in the final README?
+- Evaluated on `data/labeled_pairs.csv` (38 synthetic labeled pairs across English, Hindi Devanagari, Marathi, Romanized Hindi, and code-mixed complaints).
+- Swept cosine similarity thresholds from `0.50` to `0.95` in `0.05` steps via `npm run evaluate`.
+- Selected `SIMILARITY_THRESHOLD=0.8` (Precision `1.0000`, Recall `0.9583`, F1 `0.9787`, Accuracy `0.9737`).

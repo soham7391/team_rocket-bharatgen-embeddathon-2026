@@ -3,9 +3,13 @@ import { z } from 'zod';
 import { runDeduplicationPipeline } from '../clustering/deduplicationPipeline.js';
 import { KMeansClusterer, PassthroughSingleClusterer } from '../clustering/kmeansClusterer.js';
 import { loadLabeledPairs, loadSyntheticComplaints } from '../data/datasetLoader.js';
+import { EmbeddingCache } from '../embeddings/embeddingCache.js';
 import { Param2EmbeddingProvider } from '../embeddings/param2Provider.js';
 import { EmbeddingProviderError } from '../embeddings/types.js';
-import { buildBaselineComparisonReport } from '../evaluation/evaluator.js';
+import {
+  buildBaselineComparisonReport,
+  buildFullComparisonReport
+} from '../evaluation/evaluator.js';
 import { validateComplaints } from '../ingestion/complaintValidator.js';
 import { ingestComplaintsFromCsv } from '../ingestion/csvIngestor.js';
 
@@ -18,6 +22,7 @@ export interface AppConfig {
   clusteringAlgorithm: 'kmeans' | 'single-cluster';
   similarityThreshold?: number;
   dataDir?: string;
+  embeddingCacheDir?: string;
 }
 
 const validateRequestSchema = z.union([
@@ -30,6 +35,12 @@ const baselineEvaluateSchema = z.object({
   fuzzy_threshold: z.number().min(0).max(1).optional()
 });
 
+const param2EvaluateSchema = z.object({
+  fuzzy_method: z.enum(['token_jaccard', 'levenshtein_similarity']).optional(),
+  fuzzy_threshold: z.number().min(0).max(1).optional(),
+  thresholds: z.array(z.number().min(0).max(1)).min(1).optional()
+});
+
 const deduplicateRequestSchema = z.object({
   complaints: z.array(z.unknown()),
   similarity_threshold: z.number().min(0).max(1).optional(),
@@ -40,11 +51,15 @@ const deduplicateRequestSchema = z.object({
 
 export function createApiRouter(config: AppConfig): Router {
   const router = Router();
+  const embeddingCache = config.embeddingCacheDir
+    ? new EmbeddingCache(config.embeddingCacheDir)
+    : undefined;
   const param2Provider = new Param2EmbeddingProvider({
     apiUrl: config.param2ApiUrl,
     apiKey: config.param2ApiKey,
     modelId: config.param2ModelId,
-    timeoutMs: config.param2TimeoutMs
+    timeoutMs: config.param2TimeoutMs,
+    cache: embeddingCache
   });
 
   router.get('/health', (_req, res) => {
@@ -137,6 +152,54 @@ export function createApiRouter(config: AppConfig): Router {
 
       res.json(report);
     } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/evaluate/param2', async (req, res, next) => {
+    try {
+      const parsed = param2EvaluateSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        res.status(400).json({
+          error: 'INVALID_REQUEST',
+          details: parsed.error.issues
+        });
+        return;
+      }
+
+      if (!param2Provider.isConfigured()) {
+        res.status(503).json({
+          error: 'PROVIDER_NOT_CONFIGURED',
+          provider_id: param2Provider.providerId,
+          message:
+            'Param 2 Embedding API is not configured. Set PARAM2_API_URL, PARAM2_API_KEY, and PARAM2_MODEL_ID in .env.'
+        });
+        return;
+      }
+
+      const dataset = loadSyntheticComplaints(config.dataDir);
+      const pairs = loadLabeledPairs(config.dataDir);
+      const report = await buildFullComparisonReport(
+        dataset.complaints,
+        pairs,
+        param2Provider,
+        {
+          fuzzyMethod: parsed.data.fuzzy_method,
+          fuzzyThreshold: parsed.data.fuzzy_threshold,
+          thresholds: parsed.data.thresholds
+        }
+      );
+
+      res.json(report);
+    } catch (err) {
+      if (err instanceof EmbeddingProviderError && err.code === 'PROVIDER_NOT_CONFIGURED') {
+        res.status(503).json({
+          error: err.code,
+          provider_id: err.providerId,
+          message: err.message
+        });
+        return;
+      }
       next(err);
     }
   });

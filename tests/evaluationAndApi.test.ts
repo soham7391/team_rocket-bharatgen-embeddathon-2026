@@ -7,9 +7,13 @@ import {
   tokenJaccardSimilarity
 } from '../src/baselines/stringBaselines.js';
 import { loadLabeledPairs, loadSyntheticComplaints } from '../src/data/datasetLoader.js';
+import { FixtureEmbeddingProvider } from '../src/embeddings/fixtureProvider.js';
+import { EmbeddingProviderError } from '../src/embeddings/types.js';
 import {
   buildBaselineComparisonReport,
-  evaluateBaselineOnPairs
+  buildFullComparisonReport,
+  evaluateBaselineOnPairs,
+  evaluateEmbeddingsOnPairs
 } from '../src/evaluation/evaluator.js';
 import { computeClassificationMetrics } from '../src/evaluation/metrics.js';
 
@@ -58,10 +62,80 @@ describe('Baselines, Evaluation Framework, and Backend API', () => {
     expect(param2Tracks.every((t) => t.metrics === null)).toBe(true);
   });
 
+  it('sweeps thresholds and blocks unflagged fixture providers during embedding evaluation', async () => {
+    const complaints = [
+      {
+        complaint_id: 'C1',
+        text: 'Pension delayed',
+        language: 'en',
+        source: 'test',
+        is_synthetic: true
+      },
+      {
+        complaint_id: 'C2',
+        text: 'Pension nahi aayi',
+        language: 'hi-Latn',
+        source: 'test',
+        is_synthetic: true
+      },
+      {
+        complaint_id: 'C3',
+        text: 'Streetlight broken',
+        language: 'en',
+        source: 'test',
+        is_synthetic: true
+      }
+    ];
+    const pairs = [
+      {
+        pair_id: 'P1',
+        complaint_id_a: 'C1',
+        complaint_id_b: 'C2',
+        is_duplicate: true,
+        pair_type: 'positive'
+      },
+      {
+        pair_id: 'P2',
+        complaint_id_a: 'C1',
+        complaint_id_b: 'C3',
+        is_duplicate: false,
+        pair_type: 'negative'
+      }
+    ];
+    const fixture = new FixtureEmbeddingProvider({
+      C1: [1, 0],
+      C2: [0.9, 0.43589],
+      C3: [0.6, 0.8]
+    });
+
+    await expect(
+      evaluateEmbeddingsOnPairs(complaints, pairs, fixture, {
+        normalizationEnabled: false
+      })
+    ).rejects.toBeInstanceOf(EmbeddingProviderError);
+
+    const report = await buildFullComparisonReport(complaints, pairs, fixture, {
+      thresholds: [0.5, 0.8, 0.95],
+      allowTestFixture: true
+    });
+    expect(report.tracks).toHaveLength(4);
+    expect(report.tracks.every((t) => t.status === 'evaluated')).toBe(true);
+    const rawTrack = report.tracks.find((t) => t.track === 'param2_original_text');
+    expect(rawTrack?.threshold).toBe(0.8);
+    expect(rawTrack?.metrics?.f1_score).toBe(1);
+  });
+
   describe('Express API routes', () => {
     const app = createApp({
       indicNormalizationEnabled: true,
       clusteringAlgorithm: 'kmeans'
+    });
+
+    it('GET / serves the web UI HTML page', async () => {
+      const res = await request(app).get('/');
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/html');
+      expect(res.text).toContain('SamvadSetu');
     });
 
     it('GET /api/health and GET /api/config report unconfigured Param 2 without exposing secrets', async () => {
@@ -116,6 +190,12 @@ describe('Baselines, Evaluation Framework, and Backend API', () => {
       expect(res.status).toBe(200);
       expect(res.body.dataset_is_synthetic).toBe(true);
       expect(res.body.tracks).toHaveLength(4);
+    });
+
+    it('POST /api/evaluate/param2 returns 503 when Param 2 is not configured', async () => {
+      const res = await request(app).post('/api/evaluate/param2').send({});
+      expect(res.status).toBe(503);
+      expect(res.body.error).toBe('PROVIDER_NOT_CONFIGURED');
     });
 
     it('POST /api/deduplicate returns 503 PROVIDER_NOT_CONFIGURED instead of falling back to fixtures', async () => {

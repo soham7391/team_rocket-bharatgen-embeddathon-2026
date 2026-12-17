@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SamvadSetu | Multilingual Grievance Deduplication</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-muted: #f0f2f5;
+        --border: #d9dfe7;
+        --text: #16202a;
+        --text-muted: #52606d;
+        --accent: #0f5cc0;
+        --accent-hover: #0b499c;
+        --ok-bg: #e7f6ec;
+        --ok-text: #145a32;
+        --warn-bg: #fef3c7;
+        --warn-text: #7c2d12;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
+        --radius: 10px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1419;
+          --surface: #171f27;
+          --surface-muted: #1e2833;
+          --border: #2c3845;
+          --text: #edf2f7;
+          --text-muted: #9aa7b5;
+          --accent: #4d96ff;
+          --accent-hover: #357ee8;
+          --ok-bg: #133322;
+          --ok-text: #86efac;
+          --warn-bg: #3b2809;
+          --warn-text: #fde68a;
+          --err-bg: #3b1414;
+          --err-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+      }
+
+      .pill.ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+        border-color: transparent;
+      }
+
+      .pill.err {
+        background: var(--err-bg);
+        color: var(--err-text);
+        border-color: transparent;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+      }
+
+      .help {
+        margin: 0 0 12px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 170px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.88rem;
+        resize: vertical;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-end;
+        margin-top: 14px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.88rem;
+      }
+
+      .field-inline {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 6px;
+      }
+
+      input[type="number"],
+      select {
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 0.9rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      button {
+        cursor: pointer;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .status-banner {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .status-banner.visible {
+        display: block;
+      }
+
+      .status-banner.info {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .status-banner.error {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .stat-box {
+        background: var(--surface-muted);
+        border-radius: 8px;
+        padding: 12px;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .stat-value {
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      .group-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .group-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        background: var(--bg);
+      }
+
+      .group-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .group-title {
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .rep-box {
+        background: var(--surface);
+        border-left: 3px solid var(--accent);
+        padding: 8px 12px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+      }
+
+      .rep-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .member-table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.84rem;
+      }
+
+      .muted {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>SamvadSetu</h1>
+          <p class="subtitle">
+            Multilingual and code-mixed grievance deduplication powered by Param 2 Embedding
+          </p>
+        </div>
+        <div id="apiStatusPill" class="pill">Checking API...</div>
+      </header>
+
+      <section class="card" aria-labelledby="input-heading">
+        <h2 id="input-heading">1. Complaints Input</h2>
+        <p class="help">
+          Enter one complaint per line (in English, Hindi, Marathi, or Hinglish/Minglish), paste a JSON array, or load the 36 synthetic sample complaints.
+        </p>
+
+        <label for="complaintsInput" class="muted">Complaints (lines or JSON)</label>
+        <textarea id="complaintsInput" spellcheck="false"></textarea>
+
+        <div class="controls">
+          <div class="field">
+            <label for="thresholdInput">Similarity Threshold (0.50 - 0.95)</label>
+            <input id="thresholdInput" type="number" min="0.5" max="0.95" step="0.05" value="0.8" />
+          </div>
+
+          <div class="field">
+            <label for="clusteringSelect">Clustering Mode</label>
+            <select id="clusteringSelect">
+              <option value="single-cluster">single-cluster (best for small batches)</option>
+              <option value="kmeans">kmeans (spherical K-means)</option>
+            </select>
+          </div>
+
+          <div class="field field-inline">
+            <input id="normCheckbox" type="checkbox" checked />
+            <label for="normCheckbox">Indic Normalization</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="loadSamplesBtn" type="button">Load 36 Sample Complaints</button>
+          <button id="loadQuickBtn" type="button">Load 4-Line Quick Demo</button>
+          <button id="dedupBtn" type="button" class="primary">Group Duplicate Complaints</button>
+          <button id="evalBtn" type="button">Run 4-Track Evaluation</button>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="resultsSection" class="card" hidden aria-labelledby="results-heading">
+        <h2 id="results-heading">2. Duplicate Clusters</h2>
+        <div id="summaryStats" class="stats-grid"></div>
+        <div id="groupsContainer" class="group-list"></div>
+        <div id="singletonsContainer" style="margin-top: 18px"></div>
+      </section>
+
+      <section id="evalSection" class="card" hidden aria-labelledby="eval-heading">
+        <h2 id="eval-heading">3. Evaluation on 38 Labeled Pairs</h2>
+        <p class="help">
+          Compares string baselines against Param 2 on raw and Indic-normalized complaints.
+        </p>
+        <div class="member-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Threshold</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>Accuracy</th>
+                <th>TP / FP / TN / FN</th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const apiStatusPill = document.getElementById('apiStatusPill');
+      const complaintsInput = document.getElementById('complaintsInput');
+      const thresholdInput = document.getElementById('thresholdInput');
+      const clusteringSelect = document.getElementById('clusteringSelect');
+      const normCheckbox = document.getElementById('normCheckbox');
+      const loadSamplesBtn = document.getElementById('loadSamplesBtn');
+      const loadQuickBtn = document.getElementById('loadQuickBtn');
+      const dedupBtn = document.getElementById('dedupBtn');
+      const evalBtn = document.getElementById('evalBtn');
+      const statusBanner = document.getElementById('statusBanner');
+      const resultsSection = document.getElementById('resultsSection');
+      const summaryStats = document.getElementById('summaryStats');
+      const groupsContainer = document.getElementById('groupsContainer');
+      const singletonsContainer = document.getElementById('singletonsContainer');
+      const evalSection = document.getElementById('evalSection');
+      const evalTableBody = document.getElementById('evalTableBody');
+
+      const QUICK_DEMO_LINES = [
+        'My senior citizen pension has not been credited for two months',
+        'मेरी वृद्धावस्था पेंशन दो महीने से बैंक खाते में नहीं आई है',
+        'Meri budhapa pension 2 mahine se bank account me credit nhi hui',
+        'Streetlight on MG Road has been broken since last week'
+      ].join('\n');
+
+      function setBanner(message, type) {
+        if (!message) {
+          statusBanner.className = 'status-banner';
+          statusBanner.textContent = '';
+          return;
+        }
+        statusBanner.className = `status-banner visible ${type}`;
+        statusBanner.textContent = message;
+      }
+
+      function parseComplaintsInput(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          throw new Error('Please enter at least one complaint.');
+        }
+
+        if (trimmed.startsWith('[')) {
+          const parsed = JSON.parse(trimmed);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error('JSON must be a non-empty array of complaint objects.');
+          }
+          return parsed;
+        }
+
+        const lines = trimmed
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        return lines.map((text, idx) => ({
+          complaint_id: `WEB-${String(idx + 1).padStart(3, '0')}`,
+          text,
+          language: 'other',
+          source: 'web-ui',
+          is_synthetic: true
+        }));
+      }
+
+      function makeEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function renderStat(label, value) {
+        const box = makeEl('div', 'stat-box');
+        box.appendChild(makeEl('div', 'stat-label', label));
+        box.appendChild(makeEl('div', 'stat-value', String(value)));
+        return box;
+      }
+
+      function renderDeduplicationResult(data) {
+        resultsSection.hidden = false;
+        summaryStats.replaceChildren();
+        groupsContainer.replaceChildren();
+        singletonsContainer.replaceChildren();
+
+        const byId = new Map();
+        for (const c of data.processed_complaints) {
+          byId.set(c.complaint_id, c);
+        }
+
+        summaryStats.appendChild(renderStat('Complaints Processed', data.complaints_processed));
+        summaryStats.appendChild(renderStat('Duplicate Groups', data.duplicate_groups.length));
+        summaryStats.appendChild(renderStat('Unique Singletons', data.singleton_complaint_ids.length));
+        summaryStats.appendChild(renderStat('Threshold', data.similarity_threshold));
+
+        if (data.duplicate_groups.length === 0) {
+          groupsContainer.appendChild(
+            makeEl('p', 'muted', 'No duplicate groups formed at this similarity threshold.')
+          );
+        } else {
+          for (const group of data.duplicate_groups) {
+            const card = makeEl('div', 'group-card');
+            const header = makeEl('div', 'group-header');
+            header.appendChild(makeEl('span', 'group-title', group.group_id));
+            header.appendChild(
+              makeEl('span', 'pill ok', `Affected users: ${group.affected_user_count}`)
+            );
+            card.appendChild(header);
+
+            const repComplaint = byId.get(group.representative_complaint_id);
+            const repBox = makeEl('div', 'rep-box');
+            repBox.appendChild(
+              makeEl(
+                'div',
+                'rep-label',
+                `Representative: ${group.representative_complaint_id} (centrality ${group.representative_centrality_score.toFixed(3)})`
+              )
+            );
+            repBox.appendChild(makeEl('div', '', repComplaint ? repComplaint.text : ''));
+            card.appendChild(repBox);
+
+            const wrap = makeEl('div', 'member-table-wrap');
+            const table = makeEl('table');
+            const thead = makeEl('thead');
+            const hRow = makeEl('tr');
+            for (const col of ['Ticket ID', 'Language', 'Original Text', 'Similarity to Rep']) {
+              hRow.appendChild(makeEl('th', '', col));
+            }
+            thead.appendChild(hRow);
+            table.appendChild(thead);
+
+            const tbody = makeEl('tbody');
+            for (const mem of group.member_similarities) {
+              const item = byId.get(mem.complaint_id);
+              const tr = makeEl('tr');
+              tr.appendChild(makeEl('td', 'mono', mem.complaint_id));
+              tr.appendChild(makeEl('td', 'mono', item?.language ?? 'unknown'));
+              const textTd = makeEl('td');
+              textTd.appendChild(makeEl('div', '', item?.text ?? ''));
+              if (item?.normalized_text && item.normalized_text !== item.text) {
+                textTd.appendChild(
+                  makeEl('div', 'muted', `Normalized: ${item.normalized_text}`)
+                );
+              }
+              tr.appendChild(textTd);
+              tr.appendChild(
+                makeEl('td', 'mono', mem.similarity_to_representative.toFixed(4))
+              );
+              tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+            card.appendChild(wrap);
+            groupsContainer.appendChild(card);
+          }
+        }
+
+        if (data.singleton_complaint_ids.length > 0) {
+          const heading = makeEl(
+            'h3',
+            '',
+            `Ungrouped Singletons (${data.singleton_complaint_ids.length})`
+          );
+          heading.style.fontSize = '1rem';
+          heading.style.margin = '0 0 8px';
+          singletonsContainer.appendChild(heading);
+
+          const wrap = makeEl('div', 'member-table-wrap');
+          const table = makeEl('table');
+          const thead = makeEl('thead');
+          const hRow = makeEl('tr');
+          for (const col of ['Ticket ID', 'Language', 'Original Text']) {
+            hRow.appendChild(makeEl('th', '', col));
+          }
+          thead.appendChild(hRow);
+          table.appendChild(thead);
+
+          const tbody = makeEl('tbody');
+          for (const id of data.singleton_complaint_ids) {
+            const item = byId.get(id);
+            const tr = makeEl('tr');
+            tr.appendChild(makeEl('td', 'mono', id));
+            tr.appendChild(makeEl('td', 'mono', item?.language ?? 'unknown'));
+            tr.appendChild(makeEl('td', '', item?.text ?? ''));
+            tbody.appendChild(tr);
+          }
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          singletonsContainer.appendChild(wrap);
+        }
+      }
+
+      function renderEvaluation(report) {
+        evalSection.hidden = false;
+        evalTableBody.replaceChildren();
+
+        for (const t of report.tracks) {
+          const tr = makeEl('tr');
+          tr.appendChild(makeEl('td', 'mono', t.track));
+          tr.appendChild(makeEl('td', 'mono', t.threshold === null ? '-' : t.threshold.toFixed(2)));
+          if (t.metrics) {
+            tr.appendChild(makeEl('td', 'mono', t.metrics.precision.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', t.metrics.recall.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', t.metrics.f1_score.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', t.metrics.accuracy.toFixed(4)));
+            tr.appendChild(
+              makeEl(
+                'td',
+                'mono',
+                `${t.metrics.true_positives} / ${t.metrics.false_positives} / ${t.metrics.true_negatives} / ${t.metrics.false_negatives}`
+              )
+            );
+          } else {
+            for (let i = 0; i < 5; i++) {
+              tr.appendChild(makeEl('td', 'muted', 'pending'));
+            }
+          }
+          evalTableBody.appendChild(tr);
+        }
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch('/api/config');
+          const cfg = await res.json();
+          if (cfg.param2_configured) {
+            apiStatusPill.className = 'pill ok';
+            apiStatusPill.textContent = `Param 2 Ready (${cfg.embedding_provider})`;
+          } else {
+            apiStatusPill.className = 'pill err';
+            apiStatusPill.textContent = 'Param 2 Not Configured';
+          }
+        } catch {
+          apiStatusPill.className = 'pill err';
+          apiStatusPill.textContent = 'API Unreachable';
+        }
+      }
+
+      loadQuickBtn.addEventListener('click', () => {
+        complaintsInput.value = QUICK_DEMO_LINES;
+        clusteringSelect.value = 'single-cluster';
+        setBanner('Loaded 4-line quick demo (set to single-cluster for small batch).', 'info');
+      });
+
+      loadSamplesBtn.addEventListener('click', async () => {
+        setBanner('Loading 36 synthetic complaints...', 'info');
+        try {
+          const res = await fetch('/api/samples');
+          const data = await res.json();
+          complaintsInput.value = JSON.stringify(data.complaints, null, 2);
+          clusteringSelect.value = 'kmeans';
+          setBanner(`Loaded ${data.complaint_count} synthetic sample complaints.`, 'info');
+        } catch (err) {
+          setBanner(`Failed to load samples: ${err.message}`, 'error');
+        }
+      });
+
+      dedupBtn.addEventListener('click', async () => {
+        let complaints;
+        try {
+          complaints = parseComplaintsInput(complaintsInput.value);
+        } catch (err) {
+          setBanner(err.message, 'error');
+          return;
+        }
+
+        dedupBtn.disabled = true;
+        setBanner(`Embedding and clustering ${complaints.length} complaints via Param 2...`, 'info');
+        try {
+          const res = await fetch('/api/deduplicate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              complaints,
+              similarity_threshold: Number(thresholdInput.value),
+              normalization_enabled: normCheckbox.checked,
+              clustering_algorithm: clusteringSelect.value
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const details = Array.isArray(data.errors)
+              ? data.errors.map((e) => e.message).join('; ')
+              : '';
+            throw new Error(
+              details || data.message || data.error || `HTTP ${res.status}`
+            );
+          }
+          renderDeduplicationResult(data);
+          setBanner(
+            `Grouped ${data.complaints_processed} complaints into ${data.duplicate_groups.length} duplicate group(s) and ${data.singleton_complaint_ids.length} singleton(s).`,
+            'info'
+          );
+        } catch (err) {
+          setBanner(`Deduplication failed: ${err.message}`, 'error');
+        } finally {
+          dedupBtn.disabled = false;
+        }
+      });
+
+      evalBtn.addEventListener('click', async () => {
+        evalBtn.disabled = true;
+        setBanner('Running 4-track evaluation on 38 labeled pairs...', 'info');
+        try {
+          const res = await fetch('/api/evaluate/param2', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const details = Array.isArray(data.errors)
+              ? data.errors.map((e) => e.message).join('; ')
+              : '';
+            throw new Error(
+              details || data.message || data.error || `HTTP ${res.status}`
+            );
+          }
+          renderEvaluation(data);
+          setBanner('4-track evaluation complete.', 'info');
+        } catch (err) {
+          setBanner(`Evaluation failed: ${err.message}`, 'error');
+        } finally {
+          evalBtn.disabled = false;
+        }
+      });
+
+      complaintsInput.value = QUICK_DEMO_LINES;
+      checkHealth();
+    </script>
+  </body>
+</html>

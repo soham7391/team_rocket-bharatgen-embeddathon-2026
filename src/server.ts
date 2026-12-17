@@ -19,7 +19,8 @@ const app = createApp({
     process.env.CLUSTERING_ALGORITHM === 'single-cluster'
       ? 'single-cluster'
       : 'kmeans',
-  similarityThreshold: thresholdEnv ? Number(thresholdEnv) : undefined
+  similarityThreshold: thresholdEnv ? Number(thresholdEnv) : undefined,
+  embeddingCacheDir: '.cache/embeddings'
 });
 
 app.listen(port, () => {
