@@ -239,25 +239,70 @@
       }
 
       .status-banner.visible {
+        display: block;
+      }
+
+      .field-hint {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        max-width: 280px;
+        line-height: 1.35;
+      }
+
+      .empty-state {
+        padding: 16px;
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .group-meta {
         display: flex;
-        align-items: flex-start;
-        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+        font-size: 0.83rem;
+        color: var(--text-muted);
       }
 
-      .spinner {
-        width: 15px;
-        height: 15px;
-        margin-top: 3px;
-        flex: 0 0 auto;
-        border: 2px solid var(--border);
-        border-top-color: var(--accent);
-        border-radius: 50%;
-        animation: spin 0.7s linear infinite;
+      .lang-chip {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.78rem;
       }
 
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
+      @media (max-width: 720px) {
+        .container {
+          padding: 16px 12px 36px;
+        }
+
+        .controls {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .field-hint {
+          max-width: none;
+        }
+
+        .actions {
+          flex-direction: column;
+        }
+
+        .actions button {
+          width: 100%;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
 
@@ -413,7 +458,7 @@ My senior citizen pension has not been credited for two months
 मेरी वृद्धावस्था पेंशन दो महीने से बैंक खाते में नहीं आई है
 Meri budhapa pension 2 mahine se bank account me credit nhi hui
 
-Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from GET /api/samples."
+Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset from GET /api/samples."
         ></textarea>
 
         <div class="upload-row">
@@ -424,8 +469,9 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
 
         <div class="controls">
           <div class="field">
-            <label for="thresholdInput">Similarity Threshold (0.50 - 0.95)</label>
-            <input id="thresholdInput" type="number" min="0.5" max="0.95" step="0.05" value="0.8" />
+            <label for="thresholdInput">Similarity Threshold (0.00 - 1.00)</label>
+            <input id="thresholdInput" type="number" min="0" max="1" step="0.05" value="0.8" />
+            <span class="field-hint">Higher = stricter matching (fewer, tighter groups); lower = looser grouping.</span>
           </div>
 
           <div class="field">
@@ -434,6 +480,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
               <option value="kmeans">kmeans (spherical K-means)</option>
               <option value="single-cluster">single-cluster (best for small batches)</option>
             </select>
+            <span class="field-hint">Use single-cluster for small batches under 10 tickets.</span>
           </div>
 
           <div class="field field-inline">
@@ -452,12 +499,15 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
       </section>
 
-      <section id="resultsSection" class="card" hidden aria-labelledby="results-heading">
+      <section id="resultsSection" class="card" aria-labelledby="results-heading">
         <h2 id="results-heading">2. Duplicate Clusters</h2>
         <p class="help">
-          All original tickets are preserved; group counts reflect linked complaint records.
+          All original tickets are preserved; group counts reflect linked complaint records. Each group's representative complaint is chosen because it has the highest average cosine similarity to the other complaints in the group.
         </p>
-        <div id="summaryStats" class="stats-grid"></div>
+        <div id="resultsEmptyState" class="empty-state">
+          No complaints clustered yet. Enter complaints above, upload a CSV/JSON file, or click "Load Sample Complaints", then click "Group Duplicate Complaints".
+        </div>
+        <div id="summaryStats" class="stats-grid" hidden></div>
         <div id="groupsContainer" class="group-list"></div>
         <div id="singletonsContainer" style="margin-top: 18px"></div>
       </section>
@@ -474,6 +524,10 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         </div>
 
         <div id="evalBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div id="evalEmptyState" class="empty-state">
+          No evaluation run yet. Click "Run Baseline Evaluation" or "Run Param 2 Evaluation" to inspect precision, recall, F1, and accuracy on <code>data/labeled_pairs.csv</code>.
+        </div>
 
         <div id="evalTableWrap" class="member-table-wrap" hidden>
           <table>
@@ -523,12 +577,14 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       const clearBtn = document.getElementById('clearBtn');
       const statusBanner = document.getElementById('statusBanner');
       const resultsSection = document.getElementById('resultsSection');
+      const resultsEmptyState = document.getElementById('resultsEmptyState');
       const summaryStats = document.getElementById('summaryStats');
       const groupsContainer = document.getElementById('groupsContainer');
       const singletonsContainer = document.getElementById('singletonsContainer');
       const evalBaselineBtn = document.getElementById('evalBaselineBtn');
       const evalParam2Btn = document.getElementById('evalParam2Btn');
       const evalBanner = document.getElementById('evalBanner');
+      const evalEmptyState = document.getElementById('evalEmptyState');
       const evalTableWrap = document.getElementById('evalTableWrap');
       const evalTableBody = document.getElementById('evalTableBody');
       const sweepWrap = document.getElementById('sweepWrap');
@@ -539,16 +595,13 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       let uploadedFileType = null;
 
       function setBanner(el, message, type, isLoading = false) {
-        el.replaceChildren();
         if (!message) {
           el.className = 'status-banner';
+          el.textContent = '';
           return;
         }
         el.className = `status-banner visible ${type}`;
-        if (isLoading) {
-          el.appendChild(makeEl('span', 'spinner'));
-        }
-        el.appendChild(makeEl('span', '', message));
+        el.textContent = isLoading ? `Working: ${message}` : message;
       }
 
       async function setButtonLoading(button, loadingText, groupButtons, fn) {
@@ -707,8 +760,41 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         return { mode: built.mode, complaints: data.complaints, validCount: data.valid_count };
       }
 
+      function detectScriptOrLanguageLabel(item) {
+        const lang = item?.language;
+        if (lang && lang !== 'other') {
+          return lang;
+        }
+        const text = item?.text || '';
+        const hasDeva = /[\u0900-\u097F]/.test(text);
+        const hasLatin = /[A-Za-z]/.test(text);
+        if (hasDeva && hasLatin) return 'mixed-Deva-Latin';
+        if (hasDeva) return 'Devanagari';
+        if (hasLatin) return 'Latin';
+        return 'other';
+      }
+
+      function getLanguageBreakdown(members, byId) {
+        const counts = new Map();
+        for (const mem of members) {
+          const item = byId.get(mem.complaint_id);
+          const label = detectScriptOrLanguageLabel(item);
+          counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+        return Array.from(counts.entries());
+      }
+
+      function resetResultsToEmptyState() {
+        resultsEmptyState.hidden = false;
+        summaryStats.hidden = true;
+        summaryStats.replaceChildren();
+        groupsContainer.replaceChildren();
+        singletonsContainer.replaceChildren();
+      }
+
       function renderDeduplicationResult(data) {
-        resultsSection.hidden = false;
+        resultsEmptyState.hidden = true;
+        summaryStats.hidden = false;
         summaryStats.replaceChildren();
         groupsContainer.replaceChildren();
         singletonsContainer.replaceChildren();
@@ -731,24 +817,47 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         summaryStats.appendChild(renderStat('Threshold', data.similarity_threshold ?? '-'));
 
         if (duplicateGroups.length === 0) {
+          const thresholdLabel = data.similarity_threshold ?? thresholdInput.value;
           groupsContainer.appendChild(
-            makeEl('p', 'muted', 'No duplicate groups formed at this similarity threshold.')
+            makeEl(
+              'div',
+              'empty-state',
+              `No duplicate groups matched at similarity threshold ${thresholdLabel}. Lower the threshold for looser grouping, or review the ungrouped singletons below.`
+            )
           );
         } else {
           for (const group of duplicateGroups) {
+            const memberIds = Array.isArray(group.member_complaint_ids) ? group.member_complaint_ids : [];
+            const members = Array.isArray(group.member_similarities)
+              ? group.member_similarities
+              : memberIds.map((id) => ({
+                  complaint_id: id,
+                  similarity_to_representative: id === group.representative_complaint_id ? 1 : null
+                }));
+            const groupedCount =
+              typeof group.affected_user_count === 'number' ? group.affected_user_count : members.length;
+
             const card = makeEl('div', 'group-card');
             const header = makeEl('div', 'group-header');
             header.appendChild(makeEl('span', 'group-title', group.group_id));
             header.appendChild(
-              makeEl('span', 'pill ok', `Linked complaints: ${group.affected_user_count}`)
+              makeEl('span', 'pill ok', `Grouped complaints: ${groupedCount}`)
             );
             card.appendChild(header);
+
+            const langBreakdown = getLanguageBreakdown(members, byId);
+            const metaRow = makeEl('div', 'group-meta');
+            metaRow.appendChild(makeEl('span', '', 'Languages / scripts:'));
+            for (const [label, count] of langBreakdown) {
+              metaRow.appendChild(makeEl('span', 'lang-chip', `${label}: ${count}`));
+            }
+            card.appendChild(metaRow);
 
             const repComplaint = byId.get(group.representative_complaint_id);
             const repBox = makeEl('div', 'rep-box');
             const centralityText =
               typeof group.representative_centrality_score === 'number'
-                ? ` (centrality ${group.representative_centrality_score.toFixed(4)})`
+                ? ` (Centrality: ${group.representative_centrality_score.toFixed(4)})`
                 : '';
             repBox.appendChild(
               makeEl(
@@ -769,26 +878,18 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
             const table = makeEl('table');
             const thead = makeEl('thead');
             const hRow = makeEl('tr');
-            for (const col of ['Ticket ID', 'Language', 'Original Text', 'Similarity to Rep']) {
+            for (const col of ['Ticket ID', 'Language / Script', 'Original Text', 'Similarity to Rep']) {
               hRow.appendChild(makeEl('th', '', col));
             }
             thead.appendChild(hRow);
             table.appendChild(thead);
-
-            const memberIds = Array.isArray(group.member_complaint_ids) ? group.member_complaint_ids : [];
-            const members = Array.isArray(group.member_similarities)
-              ? group.member_similarities
-              : memberIds.map((id) => ({
-                  complaint_id: id,
-                  similarity_to_representative: id === group.representative_complaint_id ? 1 : null
-                }));
 
             const tbody = makeEl('tbody');
             for (const mem of members) {
               const item = byId.get(mem.complaint_id);
               const tr = makeEl('tr');
               tr.appendChild(makeEl('td', 'mono', mem.complaint_id));
-              tr.appendChild(makeEl('td', 'mono', item?.language ?? 'other'));
+              tr.appendChild(makeEl('td', 'mono', detectScriptOrLanguageLabel(item)));
 
               const textTd = makeEl('td');
               textTd.appendChild(makeEl('div', '', item?.text ?? ''));
@@ -870,7 +971,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
             const item = byId.get(id);
             const tr = makeEl('tr');
             tr.appendChild(makeEl('td', 'mono', id));
-            tr.appendChild(makeEl('td', 'mono', item?.language ?? 'other'));
+            tr.appendChild(makeEl('td', 'mono', detectScriptOrLanguageLabel(item)));
             tr.appendChild(makeEl('td', '', item?.text ?? ''));
             tbody.appendChild(tr);
           }
@@ -887,6 +988,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
 
       function renderEvaluation(report) {
         const tracks = Array.isArray(report.tracks) ? report.tracks : [];
+        evalEmptyState.hidden = true;
         evalTableWrap.hidden = false;
         evalTableBody.replaceChildren();
 
@@ -1040,7 +1142,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
 
       dedupBtn.addEventListener('click', async () => {
         await setButtonLoading(dedupBtn, 'Clustering...', inputButtons, async () => {
-          resultsSection.hidden = true;
+          resetResultsToEmptyState();
           setBanner(statusBanner, 'Validating complaints via POST /api/complaints/validate...', 'info', true);
           try {
             const threshold = parseThresholdInput();
@@ -1085,7 +1187,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         complaintsInput.value = '';
         csvFileInput.value = '';
         fileMeta.textContent = 'CSV requires columns: complaint_id, text, language';
-        resultsSection.hidden = true;
+        resetResultsToEmptyState();
         setBanner(statusBanner, '', 'info');
       });
 
