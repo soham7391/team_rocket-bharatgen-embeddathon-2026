@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T10:59:26.439Z",
+  "generated_at": "2026-12-17T11:55:00.675Z",
   "only_ai_model": "param2-embedding",
   "configured_model_id": "param2-embedding",
   "central_client": "src/embeddings/param2Provider.ts",
@@ -12,16 +12,16 @@
   ],
   "evaluation_run": {
     "status": "success",
-    "api_requests_total": 0,
-    "api_requests_succeeded": 0,
+    "api_requests_total": 3,
+    "api_requests_succeeded": 3,
     "api_requests_failed": 0,
     "total_input_items": 72,
     "unique_texts_requested": 72,
     "cache_enabled": true,
-    "cache_hits": 72,
-    "cache_misses": 0,
+    "cache_hits": 12,
+    "cache_misses": 60,
     "returned_dimension": 2048,
-    "total_latency_ms": 0,
+    "total_latency_ms": 23719,
     "last_error_code": null
   },
   "notes": "Zero LLMs, secondary embedding models, or neural rerankers are called. No API keys, authorization headers, or raw complaint contents are recorded."

@@ -107,6 +107,7 @@ export function attachRepresentatives(
       group_id: group.group_id,
       representative_complaint_id: rep.representative_complaint_id,
       representative_centrality_score: rep.centrality_score,
+      complaint_count: group.member_complaint_ids.length,
       affected_user_count: group.member_complaint_ids.length,
       member_complaint_ids: group.member_complaint_ids,
       member_similarities: memberSimilarities,

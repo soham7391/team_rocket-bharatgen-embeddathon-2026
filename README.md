@@ -1,92 +1,137 @@
-# SamvadSetu: Multilingual and Code-Mixed Grievance Deduplication
+# SamvadSetu
 
-Submission for **BharatGen Embeddathon 2026** (Techfest IIT Bombay) by Team Rocket.
+Multilingual and code-mixed citizen grievance deduplication and clustering backend/UI built for **BharatGen Embeddathon 2026** (Techfest IIT Bombay) by Team Rocket.
 
-SamvadSetu groups duplicate citizen and consumer grievances written across English (`en`), Hindi Devanagari (`hi-Deva`), Marathi Devanagari (`mr-Deva`), Romanized Hindi (`hi-Latn`), and Hindi-English code-mixed text (`hi-en-mixed`) using **BharatGen Param 2 Embedding** (`param2-embedding`). No ticket is deleted: each duplicate cluster keeps a centroid-based representative complaint, the count of grouped complaint records, and all linked ticket IDs with cosine similarity scores.
+SamvadSetu groups duplicate complaints across English (`en`), Hindi Devanagari (`hi-Deva`), Marathi Devanagari (`mr-Deva`), Romanized Hindi (`hi-Latn`), and Hindi-English code-mixed text (`hi-en-mixed`) using **BharatGen Param 2 Embedding** (`param2-embedding`, 2,048-dimensional vectors). No complaint is deleted: each duplicate group retains a centrality-selected representative complaint, `complaint_count`, and all linked member IDs with cosine similarity scores.
 
-## 1. Why This Matters in India
+---
 
-Citizen helplines and public grievance portals receive the same issue phrased across multiple scripts and code-mixed spellings. For example, *"My senior citizen pension has not been credited"* and *"Meri budhapa pension 2 mahine se bank account me credit nahi hui"* share almost no overlapping tokens, so keyword and string-matching rules miss them and fragment urgency signals across separate tickets.
+## 1. Problem Statement and Indian Multilingual Use Case
 
-## 2. How It Works
+Public grievance portals and citizen helplines receive duplicate reports of the same underlying issue phrased across scripts and code-mixed spellings. For example:
+- `"My senior citizen pension for October and November has not been credited to my bank account yet."` (`en`)
+- `"Meri budhapa pension 2 mahine se bank account me credit nahi hui hai, bahut delay ho raha hai."` (`hi-en-mixed`)
 
-1. **Ingestion and Validation** (`src/ingestion/`): Validates JSON or CSV complaint batches with `zod` / `csv-parse`, preserves original `text`, and strips ground-truth metadata (`metadata.synthetic_issue_group`) via `toPipelineComplaints()` before any processing.
-2. **Deterministic Preprocessing** (`src/preprocessing/`): Applies Unicode NFC normalization, whitespace/punctuation cleanup (preserving Devanagari danda `।`), Latin-only lowercasing, and an optional Romanized spelling-variant map (`INDIC_NORMALIZATION_ENABLED`) into a separate `normalized_text` field.
-3. **Param 2 Embeddings and Disk Cache** (`src/embeddings/`): Calls BharatGen's `/v1/embeddings` endpoint exclusively through `Param2EmbeddingProvider`, caching returned vectors on disk under `.cache/embeddings/` by content hash so repeated runs do not re-call the API.
-4. **Clustering and Grouping** (`src/clustering/`): Supports exact all-pairs comparison (`single-cluster`, preferred for small/medium batches such as the 36-record synthetic dataset so candidate partitioning does not miss duplicate pairs) or classical spherical K-means (`kmeans`). Computes within-cluster cosine similarity, groups pairs at or above `SIMILARITY_THRESHOLD` (`0.8`) using complete-linkage agglomerative grouping (preventing transitive similarity chaining where `A~B` and `B~C` would otherwise merge dissimilar `A` and `C`), and selects the cluster representative by highest mean pairwise cosine similarity.
-5. **Group Output**: Returns every cluster with `representative_complaint_id`, `representative_centrality_score`, `affected_user_count` (representing the number of complaint records in the cluster, not verified distinct individuals), `member_complaint_ids`, `member_similarities` (cosine similarity, not duplicate probability), and `pairwise_similarities`, alongside ungrouped singletons.
+Lexical overlap between these two strings is near zero (`token_jaccard = 0.10`), so keyword search and string-matching rules fail to connect them, fragmenting urgency signals across separate tickets. At the same time, related complaints from the same department (e.g., *pension payment delay* vs. *incorrect pension amount credited*) must remain separate.
 
-## 3. Compliance and Param 2 API Calls
+## 2. Product Capabilities
 
-- **Single AI Model**: `Param2EmbeddingProvider` (`src/embeddings/param2Provider.ts`) is the only AI model client in the repository. No LLMs, secondary embedding models, rerankers, or neural transliteration models are used.
-- **Deterministic Non-AI Logic**: Preprocessing, caching, spherical K-means, cosine similarity, Union-Find grouping, centroid selection, and evaluation metrics are strictly classical math and deterministic code.
-- **Explicit List of Param 2 API Calls**:
-  - `POST /v1/embeddings` (implemented once in `Param2EmbeddingProvider.requestEmbeddings()`), invoked via:
-    1. `POST /api/deduplicate` (`src/api/routes.ts`) for clustering live complaint batches.
-    2. `POST /api/evaluate/param2` (`src/api/routes.ts`) for API-driven evaluation.
-    3. `npm run evaluate` (`src/evaluation/runEvaluation.ts`) for CLI evaluation and threshold sweeps.
-  - All environment values (`PARAM2_API_URL`, `PARAM2_API_KEY`, `PARAM2_MODEL_ID`, `PARAM2_TIMEOUT_MS`) are loaded from `.env` and never hardcoded.
+- **Batch Ingestion & Validation**: Accepts manual line-by-line text, JSON arrays, and CSV uploads (`zod` + `csv-parse`), rejecting missing/empty text, duplicate IDs, oversized inputs, and invalid language tags while preserving original `text`.
+- **Configurable Indic Normalization**: Separately populates `normalized_text` without mutating `text`, allowing side-by-side ablation.
+- **Semantic Deduplication**: Computes 2,048-dimensional Param 2 embeddings, clusters or compares pairs, prevents transitive chaining via complete-linkage grouping, and selects a centroid-central representative complaint.
+- **Baseline & Threshold Evaluation**: Compares exact normalized matching and token-Jaccard baselines against raw and Indic-normalized Param 2 across thresholds `0.50`–`0.95`.
+- **Web Interface & REST API**: Express backend (`src/app.ts`) serving a lightweight browser UI (`public/index.html`) for interactive testing, validation, deduplication, and evaluation.
 
-## 4. Exploratory Synthetic-Dataset Evaluation
+## 3. Architecture and Data Flow
 
-Evaluated on `data/labeled_pairs.csv` (38 labeled pairs across 36 synthetic complaints: 24 positive cross-lingual/code-mixed pairs and 14 negative pairs including hard same-department negatives) using `npm run evaluate`. Reproducible outputs are saved to `evaluation/test_queries.json`, `evaluation/predictions.json`, `evaluation/metrics.json`, and `evaluation/model_call_manifest.json`.
+```text
+Raw JSON / CSV / Plain Lines
+  └─> validateComplaints / ingestComplaintsFromCsv (src/ingestion/)
+        └─> toPipelineComplaints (strips ground-truth metadata.synthetic_issue_group)
+              └─> applyNormalizationToComplaints (preserves `text`, sets `normalized_text`)
+                    └─> Param2EmbeddingProvider.embedBatch (src/embeddings/param2Provider.ts)
+                          │   ├─ Disk cache lookup (.cache/embeddings/<sha256>.json)
+                          │   └─ POST /v1/embeddings (only on cache miss)
+                          └─> ClusteringStrategy (PassthroughSingleClusterer | KMeansClusterer)
+                                └─> compareWithinClusters (cosineSimilarity >= threshold)
+                                      └─> formDuplicateGroups (complete-linkage grouping)
+                                            └─> attachRepresentatives (mean-similarity centrality)
+```
 
-| Method | Threshold | Precision | Recall | F1 | Accuracy | TP / FP / TN / FN |
-| --- | --- | --- | --- | --- | --- | --- |
-| Exact String Baseline | 1.00 | 0.0000 | 0.0000 | 0.0000 | 0.3684 | 0 / 0 / 14 / 24 |
-| Fuzzy Baseline (`token_jaccard`) | 0.40 | 0.0000 | 0.0000 | 0.0000 | 0.3684 | 0 / 0 / 14 / 24 |
-| Param 2 (Original Text) | 0.80 | 1.0000 | 0.9583 | 0.9787 | 0.9737 | 23 / 0 / 14 / 1 |
-| Param 2 (Indic-Normalized) | 0.80 | 1.0000 | 0.9583 | 0.9787 | 0.9737 | 23 / 0 / 14 / 1 |
+## 4. Why Embeddings Are Necessary
 
-Threshold sweep highlights for Param 2 (`0.50` to `0.95` in `0.05` steps):
-- At `0.75`: Precision `0.8889`, Recall `1.0000`, F1 `0.9412` (captures all 24 positives with some false positives).
-- At `0.80`: Precision `1.0000`, Recall `0.9583`, F1 `0.9787` (best overall F1, zero false positives).
-- At `0.85`: Precision `1.0000`, Recall `0.8750`, F1 `0.9333`.
+On `data/labeled_pairs.csv` (38 pairs), exact normalized string matching and `token_jaccard` (threshold `0.40`) both achieve **0.0000 recall** (`0` of `24` positive cross-lingual/code-mixed pairs matched). Semantic embeddings project cross-lingual paraphrases into a shared 2,048-dimensional vector space where cosine similarity separates true duplicates from same-department non-duplicates.
 
-On this 38-pair dataset, Param 2 handles Romanized spelling variants well enough on its own that `param2_original_text` and `param2_indic_normalized` achieved identical scores; normalization remains toggleable via `INDIC_NORMALIZATION_ENABLED` for noisier real-world spelling drift.
+## 5. Param 2 Integration and Complete Model-Call Disclosure
 
-## 5. Dataset Provenance
+- **Sole AI Model**: **BharatGen `param2-embedding`** (`POST /v1/embeddings`, 2,048 dimensions).
+- **Zero Other Models**: No LLMs (no Gemini, OpenAI, or Claude), no secondary embedding models, no neural rerankers, and no neural transliteration models are called anywhere in the codebase.
+- **Centralized Client**: Every live model request passes exclusively through `Param2EmbeddingProvider` ([src/embeddings/param2Provider.ts](src/embeddings/param2Provider.ts)).
+- **Explicit Call Sites**:
+  1. `POST /api/deduplicate` ([src/api/routes.ts](src/api/routes.ts)) — embeds user-submitted complaint batches for clustering.
+  2. `POST /api/evaluate/param2` ([src/api/routes.ts](src/api/routes.ts)) — embeds the 36-complaint synthetic set (raw and normalized) for API-triggered evaluation.
+  3. `npm run evaluate` ([src/evaluation/runEvaluation.ts](src/evaluation/runEvaluation.ts)) — embeds the 36-complaint synthetic set to generate reproducible JSON artifacts under `evaluation/`.
+- **Production Guardrail**: `FixtureEmbeddingProvider` (`isTestFixture = true`) is strictly for Vitest unit tests and is rejected in production/evaluation paths (`PROVIDER_NOT_CONFIGURED`).
 
-- `data/synthetic_complaints.json`: **Synthetic demonstration dataset** (36 complaints across 12 issue groups, 3 per group, in English, Hindi Devanagari, Romanized Hindi, Hindi-English code-mixed, and Marathi). Not real citizen data.
-- `data/labeled_pairs.csv`: **Synthetic evaluation split** (38 labeled pairs: 24 cross-lingual/code-mixed duplicates, 10 hard same-department/similar-domain negatives, 4 unrelated negatives).
+## 6. Deduplication Methodology
 
-## 6. Setup and Usage
+- **Cosine Similarity** ([src/similarity/cosineSimilarity.ts](src/similarity/cosineSimilarity.ts)): Computes L2-normalized dot product with dimension validation, finite checks, zero-vector safety (`0`), and `[-1, 1]` clamping. **Scores represent cosine similarity, not calibrated duplicate probability.**
+- **Exact All-Pairs vs. K-Means** ([src/clustering/kmeansClusterer.ts](src/clustering/kmeansClusterer.ts)): `PassthroughSingleClusterer` (`CLUSTERING_ALGORITHM=single-cluster`) performs exact all-pairs cosine comparison within a single candidate cluster and is the default for small/medium batches (such as the 36-complaint dataset) so candidate partitioning does not miss duplicate pairs. `KMeansClusterer` (spherical K-means) remains available via configuration for larger batches.
+- **Complete-Linkage Grouping** ([src/clustering/duplicateGrouping.ts](src/clustering/duplicateGrouping.ts)): Sorts candidate pairs (`similarity >= threshold`) by descending similarity and merges two components only when **all** cross-pairs between their members meet `similarityThreshold`. This prevents transitive similarity chaining (where `A ~ B` and `B ~ C` would otherwise merge dissimilar `A` and `C`).
+- **Representative Selection** ([src/clustering/representativeSelection.ts](src/clustering/representativeSelection.ts)): Selects the group's **representative complaint** as the member with the highest mean pairwise cosine similarity to all other group members (deterministic ID tie-breaking).
+
+## 7. Indic Normalization Approach
+
+Implemented in [src/preprocessing/textPreprocessor.ts](src/preprocessing/textPreprocessor.ts) and [src/preprocessing/indicNormalizer.ts](src/preprocessing/indicNormalizer.ts):
+1. Unicode NFC normalization.
+2. Whitespace collapsing and safe punctuation normalization (preserving Devanagari danda `।`).
+3. Latin-only lowercasing (Indic scripts left untouched).
+4. Configurable Romanized spelling-variant dictionary (e.g., `paise`/`pese` -> `paisa`, `nahee`/`nhi` -> `nahi`, `vaapas` -> `wapas`).
+5. Separate classical Levenshtein utility for optional fuzzy token lookup.
+
+## 8. Installation and Environment Configuration
 
 ```bash
 npm install
 cp .env.example .env
-# Fill in PARAM2_API_URL, PARAM2_API_KEY, and PARAM2_MODEL_ID in .env
 ```
 
-Commands:
+Configure `.env` (never committed):
+- `PARAM2_API_URL` — BharatGen API base URL
+- `PARAM2_API_KEY` — API bearer token
+- `PARAM2_MODEL_ID` — `param2-embedding`
+- `PARAM2_TIMEOUT_MS` — Request timeout in ms (default `15000`)
+- `INDIC_NORMALIZATION_ENABLED` — `true` or `false`
+- `CLUSTERING_ALGORITHM` — `single-cluster` (recommended for small/medium batches) or `kmeans`
+- `SIMILARITY_THRESHOLD` — Default `0.8`
+
+## 9. Commands
 
 ```bash
-npm test            # Run Vitest unit and API integration tests
+npm test            # Run Vitest unit and API integration tests (33 tests)
 npm run typecheck   # Run TypeScript strict type checking
 npm run build       # Compile TypeScript to dist/
-npm run evaluate    # Run 4-track evaluation and threshold sweep against Param 2
-npm run dev         # Start Express API server on port 4000
+npm run evaluate    # Run 4-track evaluation and write evaluation/*.json
+npm run dev         # Start Express API & UI server (http://localhost:4000)
+npm start           # Run compiled server (node dist/server.js)
 ```
 
-Web UI and REST API (`src/app.ts`, `src/api/routes.ts`):
-- Open `http://localhost:4000` after starting the server to test batches and evaluation in the browser (`public/index.html`).
-- `GET /api/health` and `GET /api/config`
-- `GET /api/samples`
-- `POST /api/complaints/validate`
-- `POST /api/evaluate/baseline`
-- `POST /api/evaluate/param2`
-- `POST /api/deduplicate`
+## 10. Dataset Provenance and Languages Tested
 
-## 7. Known Limitations
+- `data/synthetic_complaints.json`: **Synthetic demonstration dataset** containing **36** complaints across **12** underlying issue groups (3 complaints per group). Not real citizen or portal records.
+- `data/labeled_pairs.csv`: **38** labeled pairs (**24** positive cross-lingual/code-mixed duplicates; **14** negatives, including **10** hard same-department/adjacent-domain negatives and **4** unrelated negatives).
+- **Languages actually represented and tested**: English (`en`), Hindi Devanagari (`hi-Deva`), Romanized Hindi (`hi-Latn`), Hindi-English code-mixed (`hi-en-mixed`), and Marathi Devanagari (`mr-Deva`). Other Indian languages are not tested in this dataset.
 
-- The evaluation dataset is small and synthetic (36 complaints, 38 labeled pairs); real portal traffic will have noisier typos, multi-issue tickets, and domain drift.
-- Similarity threshold `0.80` was selected on this same 38-pair synthetic set, so reported metrics represent exploratory synthetic-dataset evaluation rather than independent real-world test performance.
-- Cosine similarity scores measure vector alignment, not calibrated duplicate probability.
-- Cluster record counts (`affected_user_count`) count grouped complaint records, not verified distinct affected users.
-- Non-English synthetic examples have not been independently audited by professional linguists across all regional dialects.
-- `KMeansClusterer` defaults to `k = round(sqrt(n))` unless `k` is passed explicitly; `single-cluster` exact all-pairs comparison is recommended for small/medium batches (`CLUSTERING_ALGORITHM=single-cluster`).
+## 11. Evaluation Methodology and Baseline Comparison
 
-## 8. Open-Source Packages
+Evaluation artifacts in `evaluation/` are generated from `npm run evaluate` ([evaluation/metrics.json](evaluation/metrics.json), [evaluation/predictions.json](evaluation/predictions.json), [evaluation/test_queries.json](evaluation/test_queries.json), [evaluation/model_call_manifest.json](evaluation/model_call_manifest.json)):
 
-- Runtime: `express`, `cors`, `dotenv`, `zod`, `csv-parse`
-- Development and testing: `typescript`, `tsx`, `vitest`, `supertest`
+| Track | Threshold | Precision | Recall | F1 | Accuracy | TP / FP / TN / FN |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `exact_string_baseline` | 1.00 | 0.0000 | 0.0000 | 0.0000 | 0.3684 | 0 / 0 / 14 / 24 |
+| `fuzzy_string_baseline` (`token_jaccard`) | 0.40 | 0.0000 | 0.0000 | 0.0000 | 0.3684 | 0 / 0 / 14 / 24 |
+| `param2_original_text` | 0.80 | 1.0000 | 0.9583 | 0.9787 | 0.9737 | 23 / 0 / 14 / 1 |
+| `param2_indic_normalized` | 0.80 | 1.0000 | 0.9583 | 0.9787 | 0.9737 | 23 / 0 / 14 / 1 |
+
+Threshold sweep (`0.50`–`0.95` in `0.05` steps) from `evaluation/metrics.json`:
+- At `0.75`: Raw Param 2 achieves Precision `0.9231`, Recall `1.0000`, F1 `0.9600` (`24/2/12/0`); Indic-normalized Param 2 achieves Precision `0.8889`, Recall `1.0000`, F1 `0.9412` (`24/3/11/0`).
+- At `0.80`: Both raw and Indic-normalized Param 2 achieve Precision `1.0000`, Recall `0.9583`, F1 `0.9787` (`23/0/14/1`).
+- At `0.85`: Raw Param 2 achieves F1 `0.9091` (`20/0/14/4`); Indic-normalized achieves F1 `0.9333` (`21/0/14/3`).
+
+## 12. Results Interpretation and Synthetic-Dataset Limitation
+
+- **Exploratory Synthetic Evaluation**: The `0.80` similarity threshold was selected by sweeping on this same 38-pair synthetic set. Metrics therefore reflect exploratory synthetic-dataset evaluation rather than independent real-world generalization.
+- **Normalization Ablation**: At the selected `0.80` threshold, `param2_original_text` and `param2_indic_normalized` produced identical summary metrics (`F1 = 0.9787`, `0` net improvement from normalization). Param 2 already handles the tested Romanized variants (`pese`/`paisa`) effectively; normalization remains configurable for noisier real-world text.
+
+## 13. Known Limitations and Failure Cases
+
+- **Small Synthetic Benchmark**: 36 complaints and 38 pairs do not capture full production noise, multi-issue complaints, or regional dialectal variation.
+- **Borderline False Negative**: At `0.80`, `1` of `24` positive pairs falls just below threshold (`FN = 1`).
+- **Count Semantics**: `complaint_count` (and legacy `affected_user_count` field) counts grouped complaint records, not verified distinct affected citizens.
+- **K-Means Recall Tradeoff**: When `CLUSTERING_ALGORITHM=kmeans` is enabled for large batches, candidate partitioning can separate true duplicates across clusters; `single-cluster` avoids this for small/medium batches.
+
+## 14. Credits and Open-Source Libraries
+
+- **Model**: BharatGen Param 2 Embedding (`param2-embedding`)
+- **Runtime**: `express`, `cors`, `dotenv`, `zod`, `csv-parse`
+- **Development & Testing**: `typescript`, `tsx`, `vitest`, `supertest`

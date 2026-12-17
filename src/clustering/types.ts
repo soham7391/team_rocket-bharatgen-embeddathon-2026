@@ -41,6 +41,7 @@ export interface DuplicateGroup {
   group_id: string;
   representative_complaint_id: string;
   representative_centrality_score: number;
+  complaint_count: number;
   affected_user_count: number;
   member_complaint_ids: string[];
   member_similarities: MemberSimilarity[];

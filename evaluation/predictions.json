@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T10:59:26.439Z",
+  "generated_at": "2026-12-17T11:55:00.675Z",
   "dataset_is_synthetic": true,
   "evaluation_note": "Exploratory synthetic-dataset evaluation: the similarity threshold was selected using this same 38-pair synthetic set, so these metrics do not represent independent real-world test performance.",
   "selected_thresholds": {
@@ -26,7 +26,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9402424692718434,
+        "cosine_similarity": 0.9400755662574252,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
@@ -50,7 +50,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.8141247216786858,
+        "cosine_similarity": 0.8143471253195391,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
@@ -122,11 +122,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.8479700713037357,
+        "cosine_similarity": 0.8479354116133596,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.8496311839854974,
+        "cosine_similarity": 0.8495953870703453,
         "predicted_duplicate": true
       }
     },
@@ -266,11 +266,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9121868995243971,
+        "cosine_similarity": 0.9122748977577105,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9120584761099956,
+        "cosine_similarity": 0.9121942445231187,
         "predicted_duplicate": true
       }
     },
@@ -290,7 +290,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.8493503485926501,
+        "cosine_similarity": 0.8494341630998674,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
@@ -314,11 +314,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9304584532085309,
+        "cosine_similarity": 0.93057135457662,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9096770040365322,
+        "cosine_similarity": 0.9095001817645038,
         "predicted_duplicate": true
       }
     },
@@ -338,7 +338,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9293151095299892,
+        "cosine_similarity": 0.9297172068305344,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
@@ -362,11 +362,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9064354193934123,
+        "cosine_similarity": 0.9064714374614391,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9058998754510895,
+        "cosine_similarity": 0.9058456423341851,
         "predicted_duplicate": true
       }
     },
@@ -386,7 +386,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.8590842723330937,
+        "cosine_similarity": 0.8594833617533163,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
@@ -410,11 +410,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.885933068371691,
+        "cosine_similarity": 0.8858176148107271,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.8882354270886327,
+        "cosine_similarity": 0.8883861829810358,
         "predicted_duplicate": true
       }
     },
@@ -434,11 +434,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9033539092689736,
+        "cosine_similarity": 0.903344858225513,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9097272641657711,
+        "cosine_similarity": 0.9096331571572231,
         "predicted_duplicate": true
       }
     },
@@ -458,11 +458,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.913903282719221,
+        "cosine_similarity": 0.9134780135480745,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9218224387833557,
+        "cosine_similarity": 0.9215808250499824,
         "predicted_duplicate": true
       }
     },
@@ -482,11 +482,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9079721332569162,
+        "cosine_similarity": 0.9079027612390396,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9109714963334586,
+        "cosine_similarity": 0.9112015528399939,
         "predicted_duplicate": true
       }
     },
@@ -506,11 +506,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9272982585654688,
+        "cosine_similarity": 0.9270907789839498,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9237508863888966,
+        "cosine_similarity": 0.9234194824738722,
         "predicted_duplicate": true
       }
     },
@@ -530,11 +530,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.9130470700857585,
+        "cosine_similarity": 0.9128382165454707,
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9040533332633661,
+        "cosine_similarity": 0.9038173099073491,
         "predicted_duplicate": true
       }
     },
@@ -558,7 +558,7 @@
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.9195698508074436,
+        "cosine_similarity": 0.9196302545688655,
         "predicted_duplicate": true
       }
     },
@@ -582,7 +582,7 @@
         "predicted_duplicate": true
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.8686642987966369,
+        "cosine_similarity": 0.8690901927356832,
         "predicted_duplicate": true
       }
     },
@@ -602,7 +602,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.743787221924486,
+        "cosine_similarity": 0.7439256553503331,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
@@ -674,7 +674,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.7206172995581113,
+        "cosine_similarity": 0.7207567261824899,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
@@ -698,11 +698,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.6758870276851426,
+        "cosine_similarity": 0.6765533548642296,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.6914033638219771,
+        "cosine_similarity": 0.691662614097896,
         "predicted_duplicate": false
       }
     },
@@ -722,11 +722,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.7398440053957503,
+        "cosine_similarity": 0.739279088694289,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.762451587958895,
+        "cosine_similarity": 0.7626423876422658,
         "predicted_duplicate": false
       }
     },
@@ -746,7 +746,7 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.7126118625084596,
+        "cosine_similarity": 0.71309434452976,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
@@ -770,11 +770,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.7153903704497361,
+        "cosine_similarity": 0.7157276505927387,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.7260626535298897,
+        "cosine_similarity": 0.7262685300935373,
         "predicted_duplicate": false
       }
     },
@@ -794,11 +794,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.7142765915761643,
+        "cosine_similarity": 0.7143217139616461,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.7084192695802145,
+        "cosine_similarity": 0.7085757368532593,
         "predicted_duplicate": false
       }
     },
@@ -822,7 +822,7 @@
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.6785149695049774,
+        "cosine_similarity": 0.6786584381878227,
         "predicted_duplicate": false
       }
     },
@@ -890,11 +890,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.5324163722777456,
+        "cosine_similarity": 0.5320761799005999,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.5351421985844124,
+        "cosine_similarity": 0.5351250677497846,
         "predicted_duplicate": false
       }
     },
@@ -914,11 +914,11 @@
         "predicted_duplicate": false
       },
       "param2_original_text": {
-        "cosine_similarity": 0.6999062410250679,
+        "cosine_similarity": 0.6995021325899036,
         "predicted_duplicate": false
       },
       "param2_indic_normalized": {
-        "cosine_similarity": 0.7018505801204266,
+        "cosine_similarity": 0.701206454592793,
         "predicted_duplicate": false
       }
     }

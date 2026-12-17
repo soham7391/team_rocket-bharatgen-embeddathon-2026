@@ -534,7 +534,7 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
               <option value="kmeans">kmeans (spherical K-means)</option>
               <option value="single-cluster">single-cluster (best for small batches)</option>
             </select>
-            <span class="field-hint">Use single-cluster for small batches under 10 tickets.</span>
+            <span class="field-hint">Use single-cluster for exact all-pairs comparison on small/medium batches.</span>
           </div>
 
           <div class="field field-inline">
@@ -1084,13 +1084,17 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
                   similarity_to_representative: id === group.representative_complaint_id ? 1 : null
                 }));
             const groupedCount =
-              typeof group.affected_user_count === 'number' ? group.affected_user_count : members.length;
+              typeof group.complaint_count === 'number'
+                ? group.complaint_count
+                : typeof group.affected_user_count === 'number'
+                  ? group.affected_user_count
+                  : members.length;
 
             const card = makeEl('div', 'group-card');
             const header = makeEl('div', 'group-header');
             header.appendChild(makeEl('span', 'group-title', group.group_id));
             header.appendChild(
-              makeEl('span', 'pill ok', `Grouped complaints: ${groupedCount}`)
+              makeEl('span', 'pill ok', `complaint_count: ${groupedCount}`)
             );
             card.appendChild(header);
 
