@@ -1,0 +1,8 @@
+{
+  "status": "placeholder",
+  "dataset_source": "../data/synthetic_complaints.json",
+  "labeled_pairs_source": "../data/labeled_pairs.csv",
+  "total_complaints": 36,
+  "total_labeled_pairs": 38,
+  "notes": "Populate or export specific test query batches here as needed; primary dataset lives in data/."
+}

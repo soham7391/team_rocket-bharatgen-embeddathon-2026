@@ -1,0 +1,5 @@
+{
+  "status": "placeholder",
+  "notes": "Run POST /api/evaluate/param2 or npm run evaluate to generate live pairwise similarity scores.",
+  "predictions": []
+}

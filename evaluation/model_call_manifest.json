@@ -1,0 +1,12 @@
+{
+  "status": "placeholder",
+  "only_ai_model": "param2-embedding",
+  "central_client": "src/embeddings/param2Provider.ts",
+  "endpoint_path": "/v1/embeddings",
+  "call_sites": [
+    "POST /api/deduplicate (src/api/routes.ts)",
+    "POST /api/evaluate/param2 (src/api/routes.ts)",
+    "npm run evaluate (src/evaluation/runEvaluation.ts)"
+  ],
+  "notes": "Zero LLMs, secondary embedding models, or neural rerankers are called."
+}

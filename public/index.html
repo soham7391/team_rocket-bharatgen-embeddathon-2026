@@ -98,6 +98,12 @@
         border-color: transparent;
       }
 
+      .pill.warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        border-color: transparent;
+      }
+
       .pill.err {
         background: var(--err-bg);
         color: var(--err-text);
@@ -125,7 +131,7 @@
 
       textarea {
         width: 100%;
-        min-height: 170px;
+        min-height: 180px;
         padding: 12px;
         border-radius: 8px;
         border: 1px solid var(--border);
@@ -134,6 +140,28 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.88rem;
         resize: vertical;
+      }
+
+      .upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+
+      .upload-row label {
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      input[type="file"] {
+        font-size: 0.85rem;
+        color: var(--text-muted);
       }
 
       .controls {
@@ -207,6 +235,7 @@
         border-radius: 8px;
         font-size: 0.9rem;
         display: none;
+        white-space: pre-line;
       }
 
       .status-banner.visible {
@@ -218,6 +247,11 @@
         color: var(--text);
       }
 
+      .status-banner.warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
       .status-banner.error {
         background: var(--err-bg);
         color: var(--err-text);
@@ -225,7 +259,7 @@
 
       .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 12px;
         margin-bottom: 16px;
       }
@@ -242,7 +276,7 @@
       }
 
       .stat-value {
-        font-size: 1.35rem;
+        font-size: 1.2rem;
         font-weight: 700;
         margin-top: 2px;
       }
@@ -311,6 +345,17 @@
         font-weight: 600;
       }
 
+      details.pairs-details {
+        margin-top: 10px;
+      }
+
+      details.pairs-details summary {
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.84rem;
@@ -337,11 +382,26 @@
       <section class="card" aria-labelledby="input-heading">
         <h2 id="input-heading">1. Complaints Input</h2>
         <p class="help">
-          Enter one complaint per line (in English, Hindi, Marathi, or Hinglish/Minglish), paste a JSON array, or load the 36 synthetic sample complaints.
+          Enter one complaint per line (English, Hindi, Marathi, or Hinglish/Minglish), paste JSON or CSV, upload a <code>.csv</code> / <code>.json</code> file, or load the synthetic sample dataset from the backend.
         </p>
 
-        <label for="complaintsInput" class="muted">Complaints (lines or JSON)</label>
-        <textarea id="complaintsInput" spellcheck="false"></textarea>
+        <label for="complaintsInput" class="muted">Complaints (plain lines, JSON array, or CSV with header row)</label>
+        <textarea
+          id="complaintsInput"
+          spellcheck="false"
+          placeholder="Example (one complaint per line):
+My senior citizen pension has not been credited for two months
+मेरी वृद्धावस्था पेंशन दो महीने से बैंक खाते में नहीं आई है
+Meri budhapa pension 2 mahine se bank account me credit nhi hui
+
+Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from GET /api/samples."
+        ></textarea>
+
+        <div class="upload-row">
+          <label for="csvFileInput">Upload CSV or JSON file:</label>
+          <input id="csvFileInput" type="file" accept=".csv,.json,text/csv,application/json" />
+          <span id="fileMeta" class="muted">CSV requires columns: complaint_id, text, language</span>
+        </div>
 
         <div class="controls">
           <div class="field">
@@ -352,8 +412,8 @@
           <div class="field">
             <label for="clusteringSelect">Clustering Mode</label>
             <select id="clusteringSelect">
-              <option value="single-cluster">single-cluster (best for small batches)</option>
               <option value="kmeans">kmeans (spherical K-means)</option>
+              <option value="single-cluster">single-cluster (best for small batches)</option>
             </select>
           </div>
 
@@ -364,10 +424,10 @@
         </div>
 
         <div class="actions">
-          <button id="loadSamplesBtn" type="button">Load 36 Sample Complaints</button>
-          <button id="loadQuickBtn" type="button">Load 4-Line Quick Demo</button>
+          <button id="loadSamplesBtn" type="button">Load Sample Complaints</button>
+          <button id="validateBtn" type="button">Validate Input</button>
           <button id="dedupBtn" type="button" class="primary">Group Duplicate Complaints</button>
-          <button id="evalBtn" type="button">Run 4-Track Evaluation</button>
+          <button id="clearBtn" type="button">Clear</button>
         </div>
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
@@ -380,16 +440,25 @@
         <div id="singletonsContainer" style="margin-top: 18px"></div>
       </section>
 
-      <section id="evalSection" class="card" hidden aria-labelledby="eval-heading">
-        <h2 id="eval-heading">3. Evaluation on 38 Labeled Pairs</h2>
+      <section class="card" aria-labelledby="eval-heading">
+        <h2 id="eval-heading">3. Evaluation on Labeled Pairs</h2>
         <p class="help">
-          Compares string baselines against Param 2 on raw and Indic-normalized complaints.
+          Compare deterministic string baselines against live Param 2 embeddings (raw vs. Indic-normalized) on <code>data/labeled_pairs.csv</code>.
         </p>
-        <div class="member-table-wrap">
+
+        <div class="actions" style="margin-top: 0; margin-bottom: 14px">
+          <button id="evalBaselineBtn" type="button">Run Baseline Evaluation</button>
+          <button id="evalParam2Btn" type="button">Run Param 2 Evaluation</button>
+        </div>
+
+        <div id="evalBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div id="evalTableWrap" class="member-table-wrap" hidden>
           <table>
             <thead>
               <tr>
                 <th>Method</th>
+                <th>Status</th>
                 <th>Threshold</th>
                 <th>Precision</th>
                 <th>Recall</th>
@@ -401,70 +470,70 @@
             <tbody id="evalTableBody"></tbody>
           </table>
         </div>
+
+        <div id="sweepWrap" class="member-table-wrap" style="margin-top: 16px" hidden>
+          <h3 style="font-size: 0.98rem; margin: 0 0 8px">Threshold Sweep (Param 2 + Indic Normalization)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Threshold</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>Accuracy</th>
+              </tr>
+            </thead>
+            <tbody id="sweepTableBody"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
     <script>
       const apiStatusPill = document.getElementById('apiStatusPill');
       const complaintsInput = document.getElementById('complaintsInput');
+      const csvFileInput = document.getElementById('csvFileInput');
+      const fileMeta = document.getElementById('fileMeta');
       const thresholdInput = document.getElementById('thresholdInput');
       const clusteringSelect = document.getElementById('clusteringSelect');
       const normCheckbox = document.getElementById('normCheckbox');
       const loadSamplesBtn = document.getElementById('loadSamplesBtn');
-      const loadQuickBtn = document.getElementById('loadQuickBtn');
+      const validateBtn = document.getElementById('validateBtn');
       const dedupBtn = document.getElementById('dedupBtn');
-      const evalBtn = document.getElementById('evalBtn');
+      const clearBtn = document.getElementById('clearBtn');
       const statusBanner = document.getElementById('statusBanner');
       const resultsSection = document.getElementById('resultsSection');
       const summaryStats = document.getElementById('summaryStats');
       const groupsContainer = document.getElementById('groupsContainer');
       const singletonsContainer = document.getElementById('singletonsContainer');
-      const evalSection = document.getElementById('evalSection');
+      const evalBaselineBtn = document.getElementById('evalBaselineBtn');
+      const evalParam2Btn = document.getElementById('evalParam2Btn');
+      const evalBanner = document.getElementById('evalBanner');
+      const evalTableWrap = document.getElementById('evalTableWrap');
       const evalTableBody = document.getElementById('evalTableBody');
+      const sweepWrap = document.getElementById('sweepWrap');
+      const sweepTableBody = document.getElementById('sweepTableBody');
 
-      const QUICK_DEMO_LINES = [
-        'My senior citizen pension has not been credited for two months',
-        'मेरी वृद्धावस्था पेंशन दो महीने से बैंक खाते में नहीं आई है',
-        'Meri budhapa pension 2 mahine se bank account me credit nhi hui',
-        'Streetlight on MG Road has been broken since last week'
-      ].join('\n');
-
-      function setBanner(message, type) {
+      function setBanner(el, message, type) {
         if (!message) {
-          statusBanner.className = 'status-banner';
-          statusBanner.textContent = '';
+          el.className = 'status-banner';
+          el.textContent = '';
           return;
         }
-        statusBanner.className = `status-banner visible ${type}`;
-        statusBanner.textContent = message;
+        el.className = `status-banner visible ${type}`;
+        el.textContent = message;
       }
 
-      function parseComplaintsInput(raw) {
-        const trimmed = raw.trim();
-        if (!trimmed) {
-          throw new Error('Please enter at least one complaint.');
+      async function setButtonLoading(button, loadingText, fn) {
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = loadingText;
+        try {
+          return await fn();
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
         }
-
-        if (trimmed.startsWith('[')) {
-          const parsed = JSON.parse(trimmed);
-          if (!Array.isArray(parsed) || parsed.length === 0) {
-            throw new Error('JSON must be a non-empty array of complaint objects.');
-          }
-          return parsed;
-        }
-
-        const lines = trimmed
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-
-        return lines.map((text, idx) => ({
-          complaint_id: `WEB-${String(idx + 1).padStart(3, '0')}`,
-          text,
-          language: 'other',
-          source: 'web-ui',
-          is_synthetic: true
-        }));
       }
 
       function makeEl(tag, className, text) {
@@ -481,6 +550,108 @@
         return box;
       }
 
+      function formatApiError(status, payload) {
+        if (status === 503 && payload && payload.error === 'PROVIDER_NOT_CONFIGURED') {
+          return (
+            `HTTP 503 (${payload.error}): ${payload.message}\n` +
+            `Configure PARAM2_API_URL, PARAM2_API_KEY, and PARAM2_MODEL_ID in .env and restart the server.`
+          );
+        }
+
+        if (payload && Array.isArray(payload.errors) && payload.errors.length > 0) {
+          const lines = payload.errors.slice(0, 8).map((err) => {
+            const row = typeof err.index === 'number' && err.index >= 0 ? `Row ${err.index + 1}` : 'Input';
+            const idPart = err.complaint_id ? ` (${err.complaint_id})` : '';
+            const fieldPart = err.field ? ` [${err.field}]` : '';
+            const codePart = err.code ? ` ${err.code}:` : '';
+            return `${row}${idPart}${fieldPart}:${codePart} ${err.message}`;
+          });
+          if (payload.errors.length > 8) {
+            lines.push(`...and ${payload.errors.length - 8} more validation error(s).`);
+          }
+          return `HTTP ${status} (${payload.error || 'VALIDATION_FAILED'}):\n${lines.join('\n')}`;
+        }
+
+        if (payload && Array.isArray(payload.details) && payload.details.length > 0) {
+          const issues = payload.details.map((d) => `${(d.path || []).join('.') || 'body'}: ${d.message}`);
+          return `HTTP ${status} (${payload.error || 'INVALID_REQUEST'}): ${issues.join('; ')}`;
+        }
+
+        return `HTTP ${status}: ${(payload && (payload.message || payload.error)) || 'Request failed'}`;
+      }
+
+      async function parseJsonResponse(res) {
+        const text = await res.text();
+        try {
+          return text ? JSON.parse(text) : {};
+        } catch {
+          return { message: text || `Non-JSON response (HTTP ${res.status})` };
+        }
+      }
+
+      function looksLikeCsv(raw) {
+        const firstLine = raw.trim().split(/\r?\n/)[0] || '';
+        return (
+          firstLine.includes(',') &&
+          firstLine.toLowerCase().includes('complaint_id') &&
+          firstLine.toLowerCase().includes('text')
+        );
+      }
+
+      function buildValidationPayload(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          throw new Error('Please enter complaints, paste JSON/CSV, or click "Load Sample Complaints".');
+        }
+
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          let parsed;
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch (err) {
+            throw new Error(`Invalid JSON syntax: ${err.message}`);
+          }
+          const complaints = Array.isArray(parsed) ? parsed : parsed.complaints;
+          if (!Array.isArray(complaints) || complaints.length === 0) {
+            throw new Error('JSON must be a non-empty array or an object containing a non-empty complaints array.');
+          }
+          return { mode: 'json', payload: { complaints } };
+        }
+
+        if (looksLikeCsv(trimmed)) {
+          return { mode: 'csv', payload: { csv: raw } };
+        }
+
+        const lines = trimmed
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        const complaints = lines.map((text, idx) => ({
+          complaint_id: `MANUAL-${String(idx + 1).padStart(3, '0')}`,
+          text,
+          language: 'other',
+          source: 'manual_web_ui',
+          is_synthetic: false
+        }));
+
+        return { mode: 'lines', payload: { complaints } };
+      }
+
+      async function validateThroughBackend(raw) {
+        const built = buildValidationPayload(raw);
+        const res = await fetch('/api/complaints/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(built.payload)
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok || !data.valid) {
+          throw new Error(formatApiError(res.status, data));
+        }
+        return { mode: built.mode, complaints: data.complaints, validCount: data.valid_count };
+      }
+
       function renderDeduplicationResult(data) {
         resultsSection.hidden = false;
         summaryStats.replaceChildren();
@@ -493,8 +664,10 @@
         }
 
         summaryStats.appendChild(renderStat('Complaints Processed', data.complaints_processed));
+        summaryStats.appendChild(renderStat('Candidate Clusters', data.candidate_clusters.length));
         summaryStats.appendChild(renderStat('Duplicate Groups', data.duplicate_groups.length));
         summaryStats.appendChild(renderStat('Unique Singletons', data.singleton_complaint_ids.length));
+        summaryStats.appendChild(renderStat('Algorithm', data.clustering_algorithm));
         summaryStats.appendChild(renderStat('Threshold', data.similarity_threshold));
 
         if (data.duplicate_groups.length === 0) {
@@ -517,10 +690,15 @@
               makeEl(
                 'div',
                 'rep-label',
-                `Representative: ${group.representative_complaint_id} (centrality ${group.representative_centrality_score.toFixed(3)})`
+                `Representative: ${group.representative_complaint_id} (centrality ${group.representative_centrality_score.toFixed(4)})`
               )
             );
             repBox.appendChild(makeEl('div', '', repComplaint ? repComplaint.text : ''));
+            if (repComplaint?.normalized_text && repComplaint.normalized_text !== repComplaint.text) {
+              repBox.appendChild(
+                makeEl('div', 'muted', `Normalized: ${repComplaint.normalized_text}`)
+              );
+            }
             card.appendChild(repBox);
 
             const wrap = makeEl('div', 'member-table-wrap');
@@ -533,28 +711,71 @@
             thead.appendChild(hRow);
             table.appendChild(thead);
 
+            const members = Array.isArray(group.member_similarities)
+              ? group.member_similarities
+              : group.member_complaint_ids.map((id) => ({
+                  complaint_id: id,
+                  similarity_to_representative: id === group.representative_complaint_id ? 1 : null
+                }));
+
             const tbody = makeEl('tbody');
-            for (const mem of group.member_similarities) {
+            for (const mem of members) {
               const item = byId.get(mem.complaint_id);
               const tr = makeEl('tr');
               tr.appendChild(makeEl('td', 'mono', mem.complaint_id));
-              tr.appendChild(makeEl('td', 'mono', item?.language ?? 'unknown'));
+              tr.appendChild(makeEl('td', 'mono', item?.language ?? 'other'));
+
               const textTd = makeEl('td');
               textTd.appendChild(makeEl('div', '', item?.text ?? ''));
               if (item?.normalized_text && item.normalized_text !== item.text) {
-                textTd.appendChild(
-                  makeEl('div', 'muted', `Normalized: ${item.normalized_text}`)
-                );
+                textTd.appendChild(makeEl('div', 'muted', `Normalized: ${item.normalized_text}`));
               }
               tr.appendChild(textTd);
+
               tr.appendChild(
-                makeEl('td', 'mono', mem.similarity_to_representative.toFixed(4))
+                makeEl(
+                  'td',
+                  'mono',
+                  typeof mem.similarity_to_representative === 'number'
+                    ? mem.similarity_to_representative.toFixed(4)
+                    : '-'
+                )
               );
               tbody.appendChild(tr);
             }
             table.appendChild(tbody);
             wrap.appendChild(table);
             card.appendChild(wrap);
+
+            if (Array.isArray(group.pairwise_similarities) && group.pairwise_similarities.length > 0) {
+              const details = makeEl('details', 'pairs-details');
+              details.appendChild(
+                makeEl('summary', '', `Pairwise cosine similarities (${group.pairwise_similarities.length} pairs)`)
+              );
+              const pairsTable = makeEl('table');
+              pairsTable.style.marginTop = '8px';
+              const pHead = makeEl('thead');
+              const pHeadRow = makeEl('tr');
+              for (const col of ['Ticket A', 'Ticket B', 'Cluster', 'Cosine Similarity']) {
+                pHeadRow.appendChild(makeEl('th', '', col));
+              }
+              pHead.appendChild(pHeadRow);
+              pairsTable.appendChild(pHead);
+
+              const pBody = makeEl('tbody');
+              for (const pair of group.pairwise_similarities) {
+                const tr = makeEl('tr');
+                tr.appendChild(makeEl('td', 'mono', pair.complaint_id_a));
+                tr.appendChild(makeEl('td', 'mono', pair.complaint_id_b));
+                tr.appendChild(makeEl('td', 'mono', pair.cluster_id));
+                tr.appendChild(makeEl('td', 'mono', pair.similarity.toFixed(4)));
+                pBody.appendChild(tr);
+              }
+              pairsTable.appendChild(pBody);
+              details.appendChild(pairsTable);
+              card.appendChild(details);
+            }
+
             groupsContainer.appendChild(card);
           }
         }
@@ -584,7 +805,7 @@
             const item = byId.get(id);
             const tr = makeEl('tr');
             tr.appendChild(makeEl('td', 'mono', id));
-            tr.appendChild(makeEl('td', 'mono', item?.language ?? 'unknown'));
+            tr.appendChild(makeEl('td', 'mono', item?.language ?? 'other'));
             tr.appendChild(makeEl('td', '', item?.text ?? ''));
             tbody.appendChild(tr);
           }
@@ -595,12 +816,13 @@
       }
 
       function renderEvaluation(report) {
-        evalSection.hidden = false;
+        evalTableWrap.hidden = false;
         evalTableBody.replaceChildren();
 
         for (const t of report.tracks) {
           const tr = makeEl('tr');
           tr.appendChild(makeEl('td', 'mono', t.track));
+          tr.appendChild(makeEl('td', 'mono', t.status));
           tr.appendChild(makeEl('td', 'mono', t.threshold === null ? '-' : t.threshold.toFixed(2)));
           if (t.metrics) {
             tr.appendChild(makeEl('td', 'mono', t.metrics.precision.toFixed(4)));
@@ -621,18 +843,56 @@
           }
           evalTableBody.appendChild(tr);
         }
+
+        if (report.threshold_sweeps && Array.isArray(report.threshold_sweeps.param2_indic_normalized)) {
+          sweepWrap.hidden = false;
+          sweepTableBody.replaceChildren();
+          for (const entry of report.threshold_sweeps.param2_indic_normalized) {
+            const tr = makeEl('tr');
+            tr.appendChild(makeEl('td', 'mono', entry.threshold.toFixed(2)));
+            tr.appendChild(makeEl('td', 'mono', entry.metrics.precision.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', entry.metrics.recall.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', entry.metrics.f1_score.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', entry.metrics.accuracy.toFixed(4)));
+            sweepTableBody.appendChild(tr);
+          }
+        } else {
+          sweepWrap.hidden = true;
+          sweepTableBody.replaceChildren();
+        }
       }
 
-      async function checkHealth() {
+      async function checkHealthAndConfig() {
         try {
-          const res = await fetch('/api/config');
-          const cfg = await res.json();
-          if (cfg.param2_configured) {
+          const [healthRes, cfgRes] = await Promise.all([
+            fetch('/api/health'),
+            fetch('/api/config')
+          ]);
+          const health = await parseJsonResponse(healthRes);
+          const cfg = await parseJsonResponse(cfgRes);
+
+          if (!healthRes.ok || !cfgRes.ok) {
+            apiStatusPill.className = 'pill err';
+            apiStatusPill.textContent = `API Error (${healthRes.status || cfgRes.status})`;
+            return;
+          }
+
+          if (typeof cfg.indic_normalization_enabled === 'boolean') {
+            normCheckbox.checked = cfg.indic_normalization_enabled;
+          }
+          if (cfg.clustering_algorithm === 'kmeans' || cfg.clustering_algorithm === 'single-cluster') {
+            clusteringSelect.value = cfg.clustering_algorithm;
+          }
+          if (typeof cfg.similarity_threshold === 'number') {
+            thresholdInput.value = String(cfg.similarity_threshold);
+          }
+
+          if (health.param2_configured && cfg.param2_configured) {
             apiStatusPill.className = 'pill ok';
             apiStatusPill.textContent = `Param 2 Ready (${cfg.embedding_provider})`;
           } else {
-            apiStatusPill.className = 'pill err';
-            apiStatusPill.textContent = 'Param 2 Not Configured';
+            apiStatusPill.className = 'pill warn';
+            apiStatusPill.textContent = 'Param 2 Not Configured (HTTP 503 on embed)';
           }
         } catch {
           apiStatusPill.className = 'pill err';
@@ -640,97 +900,154 @@
         }
       }
 
-      loadQuickBtn.addEventListener('click', () => {
-        complaintsInput.value = QUICK_DEMO_LINES;
-        clusteringSelect.value = 'single-cluster';
-        setBanner('Loaded 4-line quick demo (set to single-cluster for small batch).', 'info');
+      csvFileInput.addEventListener('change', async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const content = await file.text();
+        complaintsInput.value = content;
+        fileMeta.textContent = `Loaded file: ${file.name} (${file.size} bytes)`;
+        setBanner(statusBanner, `Loaded ${file.name}. Click "Validate Input" or "Group Duplicate Complaints".`, 'info');
       });
 
       loadSamplesBtn.addEventListener('click', async () => {
-        setBanner('Loading 36 synthetic complaints...', 'info');
-        try {
-          const res = await fetch('/api/samples');
-          const data = await res.json();
-          complaintsInput.value = JSON.stringify(data.complaints, null, 2);
-          clusteringSelect.value = 'kmeans';
-          setBanner(`Loaded ${data.complaint_count} synthetic sample complaints.`, 'info');
-        } catch (err) {
-          setBanner(`Failed to load samples: ${err.message}`, 'error');
-        }
+        await setButtonLoading(loadSamplesBtn, 'Loading Samples...', async () => {
+          setBanner(statusBanner, 'Fetching sample dataset from GET /api/samples...', 'info');
+          try {
+            const res = await fetch('/api/samples');
+            const data = await parseJsonResponse(res);
+            if (!res.ok) {
+              throw new Error(formatApiError(res.status, data));
+            }
+            complaintsInput.value = JSON.stringify(data.complaints, null, 2);
+            csvFileInput.value = '';
+            fileMeta.textContent = `Loaded ${data.complaint_count} synthetic complaints (${data.labeled_pair_count} labeled pairs available).`;
+            setBanner(
+              statusBanner,
+              `Loaded ${data.complaint_count} sample complaints.\nNotice: ${data.dataset_notice}`,
+              'info'
+            );
+          } catch (err) {
+            setBanner(statusBanner, `Failed to load samples: ${err.message}`, 'error');
+          }
+        });
+      });
+
+      validateBtn.addEventListener('click', async () => {
+        await setButtonLoading(validateBtn, 'Validating...', async () => {
+          setBanner(statusBanner, 'Validating input via POST /api/complaints/validate...', 'info');
+          try {
+            const validated = await validateThroughBackend(complaintsInput.value);
+            setBanner(
+              statusBanner,
+              `Validation passed (${validated.mode.toUpperCase()}): ${validated.validCount} complaint(s) ready.`,
+              'info'
+            );
+          } catch (err) {
+            setBanner(statusBanner, err.message, 'error');
+          }
+        });
       });
 
       dedupBtn.addEventListener('click', async () => {
-        let complaints;
-        try {
-          complaints = parseComplaintsInput(complaintsInput.value);
-        } catch (err) {
-          setBanner(err.message, 'error');
-          return;
-        }
+        await setButtonLoading(dedupBtn, 'Clustering...', async () => {
+          resultsSection.hidden = true;
+          setBanner(statusBanner, 'Validating complaints via POST /api/complaints/validate...', 'info');
+          try {
+            const validated = await validateThroughBackend(complaintsInput.value);
 
-        dedupBtn.disabled = true;
-        setBanner(`Embedding and clustering ${complaints.length} complaints via Param 2...`, 'info');
-        try {
-          const res = await fetch('/api/deduplicate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              complaints,
-              similarity_threshold: Number(thresholdInput.value),
-              normalization_enabled: normCheckbox.checked,
-              clustering_algorithm: clusteringSelect.value
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            const details = Array.isArray(data.errors)
-              ? data.errors.map((e) => e.message).join('; ')
-              : '';
-            throw new Error(
-              details || data.message || data.error || `HTTP ${res.status}`
+            setBanner(
+              statusBanner,
+              `Embedding and clustering ${validated.complaints.length} complaints via POST /api/deduplicate...`,
+              'info'
             );
+
+            const res = await fetch('/api/deduplicate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                complaints: validated.complaints,
+                similarity_threshold: Number(thresholdInput.value),
+                normalization_enabled: normCheckbox.checked,
+                clustering_algorithm: clusteringSelect.value
+              })
+            });
+            const data = await parseJsonResponse(res);
+            if (!res.ok) {
+              throw new Error(formatApiError(res.status, data));
+            }
+            renderDeduplicationResult(data);
+            setBanner(
+              statusBanner,
+              `Grouped ${data.complaints_processed} complaints into ${data.duplicate_groups.length} duplicate group(s) and ${data.singleton_complaint_ids.length} singleton(s).`,
+              'info'
+            );
+          } catch (err) {
+            const type = err.message.includes('PROVIDER_NOT_CONFIGURED') ? 'warn' : 'error';
+            setBanner(statusBanner, err.message, type);
           }
-          renderDeduplicationResult(data);
-          setBanner(
-            `Grouped ${data.complaints_processed} complaints into ${data.duplicate_groups.length} duplicate group(s) and ${data.singleton_complaint_ids.length} singleton(s).`,
-            'info'
-          );
-        } catch (err) {
-          setBanner(`Deduplication failed: ${err.message}`, 'error');
-        } finally {
-          dedupBtn.disabled = false;
-        }
+        });
       });
 
-      evalBtn.addEventListener('click', async () => {
-        evalBtn.disabled = true;
-        setBanner('Running 4-track evaluation on 38 labeled pairs...', 'info');
-        try {
-          const res = await fetch('/api/evaluate/param2', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({})
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            const details = Array.isArray(data.errors)
-              ? data.errors.map((e) => e.message).join('; ')
-              : '';
-            throw new Error(
-              details || data.message || data.error || `HTTP ${res.status}`
-            );
-          }
-          renderEvaluation(data);
-          setBanner('4-track evaluation complete.', 'info');
-        } catch (err) {
-          setBanner(`Evaluation failed: ${err.message}`, 'error');
-        } finally {
-          evalBtn.disabled = false;
-        }
+      clearBtn.addEventListener('click', () => {
+        complaintsInput.value = '';
+        csvFileInput.value = '';
+        fileMeta.textContent = 'CSV requires columns: complaint_id, text, language';
+        resultsSection.hidden = true;
+        setBanner(statusBanner, '', 'info');
       });
 
-      complaintsInput.value = QUICK_DEMO_LINES;
-      checkHealth();
+      evalBaselineBtn.addEventListener('click', async () => {
+        await setButtonLoading(evalBaselineBtn, 'Running Baselines...', async () => {
+          setBanner(evalBanner, 'Running baseline evaluation via POST /api/evaluate/baseline...', 'info');
+          try {
+            const res = await fetch('/api/evaluate/baseline', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({})
+            });
+            const data = await parseJsonResponse(res);
+            if (!res.ok) {
+              throw new Error(formatApiError(res.status, data));
+            }
+            renderEvaluation(data);
+            setBanner(
+              evalBanner,
+              `Baseline evaluation complete (${data.total_labeled_pairs} labeled pairs). Param 2 tracks stay pending until you run Param 2 Evaluation.`,
+              'info'
+            );
+          } catch (err) {
+            setBanner(evalBanner, err.message, 'error');
+          }
+        });
+      });
+
+      evalParam2Btn.addEventListener('click', async () => {
+        await setButtonLoading(evalParam2Btn, 'Evaluating Param 2...', async () => {
+          setBanner(evalBanner, 'Running 4-track evaluation via POST /api/evaluate/param2...', 'info');
+          try {
+            const res = await fetch('/api/evaluate/param2', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({})
+            });
+            const data = await parseJsonResponse(res);
+            if (!res.ok) {
+              throw new Error(formatApiError(res.status, data));
+            }
+            renderEvaluation(data);
+            setBanner(
+              evalBanner,
+              `4-track Param 2 evaluation complete (${data.total_labeled_pairs} labeled pairs).`,
+              'info'
+            );
+          } catch (err) {
+            const type = err.message.includes('PROVIDER_NOT_CONFIGURED') ? 'warn' : 'error';
+            setBanner(evalBanner, err.message, type);
+          }
+        });
+      });
+
+      checkHealthAndConfig();
     </script>
   </body>
 </html>

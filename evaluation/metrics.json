@@ -1,0 +1,7 @@
+{
+  "status": "placeholder",
+  "notes": "Verified baseline vs. Param 2 summary metrics are recorded in README.md; run npm run evaluate to recompute live.",
+  "dataset_is_synthetic": true,
+  "total_labeled_pairs": 38,
+  "tracks": []
+}
