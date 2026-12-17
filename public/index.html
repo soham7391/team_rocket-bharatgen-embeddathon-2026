@@ -239,7 +239,26 @@
       }
 
       .status-banner.visible {
-        display: block;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .spinner {
+        width: 15px;
+        height: 15px;
+        margin-top: 3px;
+        flex: 0 0 auto;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       .status-banner.info {
@@ -435,6 +454,9 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
 
       <section id="resultsSection" class="card" hidden aria-labelledby="results-heading">
         <h2 id="results-heading">2. Duplicate Clusters</h2>
+        <p class="help">
+          All original tickets are preserved; group counts reflect linked complaint records.
+        </p>
         <div id="summaryStats" class="stats-grid"></div>
         <div id="groupsContainer" class="group-list"></div>
         <div id="singletonsContainer" style="margin-top: 18px"></div>
@@ -472,15 +494,13 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         </div>
 
         <div id="sweepWrap" class="member-table-wrap" style="margin-top: 16px" hidden>
-          <h3 style="font-size: 0.98rem; margin: 0 0 8px">Threshold Sweep (Param 2 + Indic Normalization)</h3>
+          <h3 style="font-size: 0.98rem; margin: 0 0 8px">Threshold Sweep (Raw vs. Indic-Normalized Param 2)</h3>
           <table>
             <thead>
               <tr>
                 <th>Threshold</th>
-                <th>Precision</th>
-                <th>Recall</th>
-                <th>F1</th>
-                <th>Accuracy</th>
+                <th>Raw Param 2 (P / R / F1 / Acc)</th>
+                <th>Normalized Param 2 (P / R / F1 / Acc)</th>
               </tr>
             </thead>
             <tbody id="sweepTableBody"></tbody>
@@ -514,25 +534,36 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       const sweepWrap = document.getElementById('sweepWrap');
       const sweepTableBody = document.getElementById('sweepTableBody');
 
-      function setBanner(el, message, type) {
+      const inputButtons = [loadSamplesBtn, validateBtn, dedupBtn, clearBtn];
+      const evalButtons = [evalBaselineBtn, evalParam2Btn];
+      let uploadedFileType = null;
+
+      function setBanner(el, message, type, isLoading = false) {
+        el.replaceChildren();
         if (!message) {
           el.className = 'status-banner';
-          el.textContent = '';
           return;
         }
         el.className = `status-banner visible ${type}`;
-        el.textContent = message;
+        if (isLoading) {
+          el.appendChild(makeEl('span', 'spinner'));
+        }
+        el.appendChild(makeEl('span', '', message));
       }
 
-      async function setButtonLoading(button, loadingText, fn) {
+      async function setButtonLoading(button, loadingText, groupButtons, fn) {
         const originalText = button.textContent;
-        button.disabled = true;
+        for (const btn of groupButtons) {
+          btn.disabled = true;
+        }
         button.textContent = loadingText;
         try {
           return await fn();
         } finally {
-          button.disabled = false;
           button.textContent = originalText;
+          for (const btn of groupButtons) {
+            btn.disabled = false;
+          }
         }
       }
 
@@ -589,29 +620,41 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         }
       }
 
+      function stripBom(text) {
+        return text.replace(/^\uFEFF/, '');
+      }
+
       function looksLikeCsv(raw) {
-        const firstLine = raw.trim().split(/\r?\n/)[0] || '';
+        const firstLine = stripBom(raw).trim().split(/\r?\n/)[0] || '';
+        if (!firstLine.includes(',')) return false;
+        const lower = firstLine.toLowerCase();
         return (
-          firstLine.includes(',') &&
-          firstLine.toLowerCase().includes('complaint_id') &&
-          firstLine.toLowerCase().includes('text')
+          lower.includes('complaint_id') ||
+          lower.includes('language') ||
+          lower.includes('source') ||
+          lower.includes('is_synthetic')
         );
       }
 
       function buildValidationPayload(raw) {
-        const trimmed = raw.trim();
+        const cleaned = stripBom(raw);
+        const trimmed = cleaned.trim();
         if (!trimmed) {
           throw new Error('Please enter complaints, paste JSON/CSV, or click "Load Sample Complaints".');
         }
 
-        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        if (uploadedFileType === 'csv') {
+          return { mode: 'csv', payload: { csv: cleaned } };
+        }
+
+        if (uploadedFileType === 'json' || trimmed.startsWith('[') || trimmed.startsWith('{')) {
           let parsed;
           try {
             parsed = JSON.parse(trimmed);
           } catch (err) {
             throw new Error(`Invalid JSON syntax: ${err.message}`);
           }
-          const complaints = Array.isArray(parsed) ? parsed : parsed.complaints;
+          const complaints = Array.isArray(parsed) ? parsed : parsed?.complaints;
           if (!Array.isArray(complaints) || complaints.length === 0) {
             throw new Error('JSON must be a non-empty array or an object containing a non-empty complaints array.');
           }
@@ -619,7 +662,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         }
 
         if (looksLikeCsv(trimmed)) {
-          return { mode: 'csv', payload: { csv: raw } };
+          return { mode: 'csv', payload: { csv: cleaned } };
         }
 
         const lines = trimmed
@@ -636,6 +679,18 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         }));
 
         return { mode: 'lines', payload: { complaints } };
+      }
+
+      function parseThresholdInput() {
+        const raw = thresholdInput.value.trim();
+        if (!raw) {
+          throw new Error('Similarity Threshold is required (enter a value between 0.00 and 1.00, e.g. 0.8).');
+        }
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < 0 || value > 1) {
+          throw new Error('Similarity Threshold must be a number between 0 and 1.');
+        }
+        return value;
       }
 
       async function validateThroughBackend(raw) {
@@ -658,39 +713,48 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         groupsContainer.replaceChildren();
         singletonsContainer.replaceChildren();
 
+        const processedList = Array.isArray(data.processed_complaints) ? data.processed_complaints : [];
+        const candidateClusters = Array.isArray(data.candidate_clusters) ? data.candidate_clusters : [];
+        const duplicateGroups = Array.isArray(data.duplicate_groups) ? data.duplicate_groups : [];
+        const singletonIds = Array.isArray(data.singleton_complaint_ids) ? data.singleton_complaint_ids : [];
+
         const byId = new Map();
-        for (const c of data.processed_complaints) {
+        for (const c of processedList) {
           byId.set(c.complaint_id, c);
         }
 
-        summaryStats.appendChild(renderStat('Complaints Processed', data.complaints_processed));
-        summaryStats.appendChild(renderStat('Candidate Clusters', data.candidate_clusters.length));
-        summaryStats.appendChild(renderStat('Duplicate Groups', data.duplicate_groups.length));
-        summaryStats.appendChild(renderStat('Unique Singletons', data.singleton_complaint_ids.length));
-        summaryStats.appendChild(renderStat('Algorithm', data.clustering_algorithm));
-        summaryStats.appendChild(renderStat('Threshold', data.similarity_threshold));
+        summaryStats.appendChild(renderStat('Complaints Processed', data.complaints_processed ?? processedList.length));
+        summaryStats.appendChild(renderStat('Candidate Clusters', candidateClusters.length));
+        summaryStats.appendChild(renderStat('Duplicate Groups', duplicateGroups.length));
+        summaryStats.appendChild(renderStat('Unique Singletons', singletonIds.length));
+        summaryStats.appendChild(renderStat('Algorithm', data.clustering_algorithm ?? '-'));
+        summaryStats.appendChild(renderStat('Threshold', data.similarity_threshold ?? '-'));
 
-        if (data.duplicate_groups.length === 0) {
+        if (duplicateGroups.length === 0) {
           groupsContainer.appendChild(
             makeEl('p', 'muted', 'No duplicate groups formed at this similarity threshold.')
           );
         } else {
-          for (const group of data.duplicate_groups) {
+          for (const group of duplicateGroups) {
             const card = makeEl('div', 'group-card');
             const header = makeEl('div', 'group-header');
             header.appendChild(makeEl('span', 'group-title', group.group_id));
             header.appendChild(
-              makeEl('span', 'pill ok', `Affected users: ${group.affected_user_count}`)
+              makeEl('span', 'pill ok', `Linked complaints: ${group.affected_user_count}`)
             );
             card.appendChild(header);
 
             const repComplaint = byId.get(group.representative_complaint_id);
             const repBox = makeEl('div', 'rep-box');
+            const centralityText =
+              typeof group.representative_centrality_score === 'number'
+                ? ` (centrality ${group.representative_centrality_score.toFixed(4)})`
+                : '';
             repBox.appendChild(
               makeEl(
                 'div',
                 'rep-label',
-                `Representative: ${group.representative_complaint_id} (centrality ${group.representative_centrality_score.toFixed(4)})`
+                `Representative: ${group.representative_complaint_id}${centralityText}`
               )
             );
             repBox.appendChild(makeEl('div', '', repComplaint ? repComplaint.text : ''));
@@ -711,9 +775,10 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
             thead.appendChild(hRow);
             table.appendChild(thead);
 
+            const memberIds = Array.isArray(group.member_complaint_ids) ? group.member_complaint_ids : [];
             const members = Array.isArray(group.member_similarities)
               ? group.member_similarities
-              : group.member_complaint_ids.map((id) => ({
+              : memberIds.map((id) => ({
                   complaint_id: id,
                   similarity_to_representative: id === group.representative_complaint_id ? 1 : null
                 }));
@@ -780,11 +845,11 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
           }
         }
 
-        if (data.singleton_complaint_ids.length > 0) {
+        if (singletonIds.length > 0) {
           const heading = makeEl(
             'h3',
             '',
-            `Ungrouped Singletons (${data.singleton_complaint_ids.length})`
+            `Ungrouped Singletons (${singletonIds.length})`
           );
           heading.style.fontSize = '1rem';
           heading.style.margin = '0 0 8px';
@@ -801,7 +866,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
           table.appendChild(thead);
 
           const tbody = makeEl('tbody');
-          for (const id of data.singleton_complaint_ids) {
+          for (const id of singletonIds) {
             const item = byId.get(id);
             const tr = makeEl('tr');
             tr.appendChild(makeEl('td', 'mono', id));
@@ -815,11 +880,17 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         }
       }
 
+      function formatSweepMetrics(metrics) {
+        if (!metrics) return '-';
+        return `${metrics.precision.toFixed(4)} / ${metrics.recall.toFixed(4)} / ${metrics.f1_score.toFixed(4)} / ${metrics.accuracy.toFixed(4)}`;
+      }
+
       function renderEvaluation(report) {
+        const tracks = Array.isArray(report.tracks) ? report.tracks : [];
         evalTableWrap.hidden = false;
         evalTableBody.replaceChildren();
 
-        for (const t of report.tracks) {
+        for (const t of tracks) {
           const tr = makeEl('tr');
           tr.appendChild(makeEl('td', 'mono', t.track));
           tr.appendChild(makeEl('td', 'mono', t.status));
@@ -844,16 +915,19 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
           evalTableBody.appendChild(tr);
         }
 
-        if (report.threshold_sweeps && Array.isArray(report.threshold_sweeps.param2_indic_normalized)) {
+        const rawSweep = report.threshold_sweeps?.param2_original_text;
+        const normSweep = report.threshold_sweeps?.param2_indic_normalized;
+        if (Array.isArray(normSweep) && normSweep.length > 0) {
+          const rawByThreshold = new Map(
+            Array.isArray(rawSweep) ? rawSweep.map((e) => [e.threshold, e.metrics]) : []
+          );
           sweepWrap.hidden = false;
           sweepTableBody.replaceChildren();
-          for (const entry of report.threshold_sweeps.param2_indic_normalized) {
+          for (const entry of normSweep) {
             const tr = makeEl('tr');
             tr.appendChild(makeEl('td', 'mono', entry.threshold.toFixed(2)));
-            tr.appendChild(makeEl('td', 'mono', entry.metrics.precision.toFixed(4)));
-            tr.appendChild(makeEl('td', 'mono', entry.metrics.recall.toFixed(4)));
-            tr.appendChild(makeEl('td', 'mono', entry.metrics.f1_score.toFixed(4)));
-            tr.appendChild(makeEl('td', 'mono', entry.metrics.accuracy.toFixed(4)));
+            tr.appendChild(makeEl('td', 'mono', formatSweepMetrics(rawByThreshold.get(entry.threshold))));
+            tr.appendChild(makeEl('td', 'mono', formatSweepMetrics(entry.metrics)));
             sweepTableBody.appendChild(tr);
           }
         } else {
@@ -900,24 +974,40 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
         }
       }
 
+      complaintsInput.addEventListener('input', () => {
+        uploadedFileType = null;
+      });
+
       csvFileInput.addEventListener('change', async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
-        const content = await file.text();
-        complaintsInput.value = content;
-        fileMeta.textContent = `Loaded file: ${file.name} (${file.size} bytes)`;
-        setBanner(statusBanner, `Loaded ${file.name}. Click "Validate Input" or "Group Duplicate Complaints".`, 'info');
+        try {
+          const content = stripBom(await file.text());
+          const lowerName = file.name.toLowerCase();
+          uploadedFileType = lowerName.endsWith('.csv')
+            ? 'csv'
+            : lowerName.endsWith('.json')
+              ? 'json'
+              : null;
+          complaintsInput.value = content;
+          fileMeta.textContent = `Loaded file: ${file.name} (${file.size} bytes)`;
+          setBanner(statusBanner, `Loaded ${file.name}. Click "Validate Input" or "Group Duplicate Complaints".`, 'info');
+        } catch (err) {
+          uploadedFileType = null;
+          setBanner(statusBanner, `Failed to read file: ${err.message}`, 'error');
+        }
       });
 
       loadSamplesBtn.addEventListener('click', async () => {
-        await setButtonLoading(loadSamplesBtn, 'Loading Samples...', async () => {
-          setBanner(statusBanner, 'Fetching sample dataset from GET /api/samples...', 'info');
+        await setButtonLoading(loadSamplesBtn, 'Loading Samples...', inputButtons, async () => {
+          setBanner(statusBanner, 'Fetching sample dataset from GET /api/samples...', 'info', true);
           try {
             const res = await fetch('/api/samples');
             const data = await parseJsonResponse(res);
             if (!res.ok) {
               throw new Error(formatApiError(res.status, data));
             }
+            uploadedFileType = 'json';
             complaintsInput.value = JSON.stringify(data.complaints, null, 2);
             csvFileInput.value = '';
             fileMeta.textContent = `Loaded ${data.complaint_count} synthetic complaints (${data.labeled_pair_count} labeled pairs available).`;
@@ -933,8 +1023,8 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       });
 
       validateBtn.addEventListener('click', async () => {
-        await setButtonLoading(validateBtn, 'Validating...', async () => {
-          setBanner(statusBanner, 'Validating input via POST /api/complaints/validate...', 'info');
+        await setButtonLoading(validateBtn, 'Validating...', inputButtons, async () => {
+          setBanner(statusBanner, 'Validating input via POST /api/complaints/validate...', 'info', true);
           try {
             const validated = await validateThroughBackend(complaintsInput.value);
             setBanner(
@@ -949,16 +1039,18 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       });
 
       dedupBtn.addEventListener('click', async () => {
-        await setButtonLoading(dedupBtn, 'Clustering...', async () => {
+        await setButtonLoading(dedupBtn, 'Clustering...', inputButtons, async () => {
           resultsSection.hidden = true;
-          setBanner(statusBanner, 'Validating complaints via POST /api/complaints/validate...', 'info');
+          setBanner(statusBanner, 'Validating complaints via POST /api/complaints/validate...', 'info', true);
           try {
+            const threshold = parseThresholdInput();
             const validated = await validateThroughBackend(complaintsInput.value);
 
             setBanner(
               statusBanner,
               `Embedding and clustering ${validated.complaints.length} complaints via POST /api/deduplicate...`,
-              'info'
+              'info',
+              true
             );
 
             const res = await fetch('/api/deduplicate', {
@@ -966,7 +1058,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 complaints: validated.complaints,
-                similarity_threshold: Number(thresholdInput.value),
+                similarity_threshold: threshold,
                 normalization_enabled: normCheckbox.checked,
                 clustering_algorithm: clusteringSelect.value
               })
@@ -989,6 +1081,7 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       });
 
       clearBtn.addEventListener('click', () => {
+        uploadedFileType = null;
         complaintsInput.value = '';
         csvFileInput.value = '';
         fileMeta.textContent = 'CSV requires columns: complaint_id, text, language';
@@ -997,8 +1090,8 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       });
 
       evalBaselineBtn.addEventListener('click', async () => {
-        await setButtonLoading(evalBaselineBtn, 'Running Baselines...', async () => {
-          setBanner(evalBanner, 'Running baseline evaluation via POST /api/evaluate/baseline...', 'info');
+        await setButtonLoading(evalBaselineBtn, 'Running Baselines...', evalButtons, async () => {
+          setBanner(evalBanner, 'Running baseline evaluation via POST /api/evaluate/baseline...', 'info', true);
           try {
             const res = await fetch('/api/evaluate/baseline', {
               method: 'POST',
@@ -1022,8 +1115,8 @@ Or click 'Load Sample Complaints' below to fetch the 36-complaint dataset from G
       });
 
       evalParam2Btn.addEventListener('click', async () => {
-        await setButtonLoading(evalParam2Btn, 'Evaluating Param 2...', async () => {
-          setBanner(evalBanner, 'Running 4-track evaluation via POST /api/evaluate/param2...', 'info');
+        await setButtonLoading(evalParam2Btn, 'Evaluating Param 2...', evalButtons, async () => {
+          setBanner(evalBanner, 'Running 4-track evaluation via POST /api/evaluate/param2...', 'info', true);
           try {
             const res = await fetch('/api/evaluate/param2', {
               method: 'POST',
