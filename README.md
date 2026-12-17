@@ -96,6 +96,15 @@ npm run dev         # Start Express API & UI server (http://localhost:4000)
 npm start           # Run compiled server (node dist/server.js)
 ```
 
+### Quick Demo Walkthrough
+
+1. Start the server with `npm run dev` (or `npm run build && npm start`) and open `http://localhost:4000`.
+2. Verify the header badge shows **Param 2 Configured (`bharatgen-param2`)**.
+3. Click **Load Sample Complaints** to fetch the 36 synthetic complaints from `GET /api/samples`.
+4. Ensure **Clustering Mode** is set to `single-cluster` (exact all-pairs cosine comparison, default) and **Similarity Threshold** is `0.8`.
+5. Click **Group Duplicate Complaints** (`POST /api/deduplicate`) and inspect the returned duplicate groups, centrality-selected representative complaint, `complaint_count`, and per-member cosine similarities.
+6. In Section 3 of the UI, click **Run Param 2 Evaluation** (`POST /api/evaluate/param2`) to view the 4-track baseline vs. Param 2 comparison table and threshold sweep.
+
 ## 10. Dataset Provenance and Languages Tested
 
 - `data/synthetic_complaints.json`: **Synthetic demonstration dataset** containing **36** complaints across **12** underlying issue groups (3 complaints per group). Not real citizen or portal records.
@@ -121,7 +130,7 @@ Threshold sweep (`0.50`–`0.95` in `0.05` steps) from `evaluation/metrics.json`
 ## 12. Results Interpretation and Synthetic-Dataset Limitation
 
 - **Exploratory Synthetic Evaluation**: The `0.80` similarity threshold was selected by sweeping on this same 38-pair synthetic set. Metrics therefore reflect exploratory synthetic-dataset evaluation rather than independent real-world generalization.
-- **Normalization Ablation**: At the selected `0.80` threshold, `param2_original_text` and `param2_indic_normalized` produced identical summary metrics (`F1 = 0.9787`, `0` net improvement from normalization). Param 2 already handles the tested Romanized variants (`pese`/`paisa`) effectively; normalization remains configurable for noisier real-world text.
+- **Normalization Ablation**: No measurable improvement was observed on the current synthetic dataset (`F1 = 0.9787` for both raw and Indic-normalized Param 2 at threshold `0.80`); performance on noisier real-world Romanized text remains unverified. Normalization remains configurable (`INDIC_NORMALIZATION_ENABLED`) for ablation and future real-world testing.
 
 ## 13. Known Limitations and Failure Cases
 

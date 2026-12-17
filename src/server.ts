@@ -16,9 +16,9 @@ const app = createApp({
   indicNormalizationEnabled:
     (process.env.INDIC_NORMALIZATION_ENABLED ?? 'true').toLowerCase() === 'true',
   clusteringAlgorithm:
-    process.env.CLUSTERING_ALGORITHM === 'single-cluster'
-      ? 'single-cluster'
-      : 'kmeans',
+    process.env.CLUSTERING_ALGORITHM === 'kmeans'
+      ? 'kmeans'
+      : 'single-cluster',
   similarityThreshold: thresholdEnv ? Number(thresholdEnv) : undefined,
   embeddingCacheDir: '.cache/embeddings'
 });

@@ -1332,7 +1332,7 @@ Or click 'Load Sample Complaints' below to fetch the synthetic sample dataset fr
 
           if (health.param2_configured && cfg.param2_configured) {
             apiStatusPill.className = 'pill ok';
-            apiStatusPill.textContent = `Param 2 Ready (${cfg.embedding_provider})`;
+            apiStatusPill.textContent = `Param 2 Configured (${cfg.embedding_provider})`;
           } else {
             apiStatusPill.className = 'pill warn';
             apiStatusPill.textContent = 'Param 2 Not Configured (HTTP 503 on embed)';
